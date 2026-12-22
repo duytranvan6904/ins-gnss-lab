@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng Tương tác Chương 5: Dẫn đường Quán tính (INS) — Groves (2nd Ed.)</title>
+  <style>
+    :root {
+      --background: #0b1120;
+      --content: #0f172a;
+      --card: #151f32;
+      --border: #273449;
+      --foreground: #e2e8f0;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --chart-1: #38bdf8;
+      --chart-2: #f59e0b;
+      --chart-3: #10b981;
+      --chart-4: #a855f7;
+      --chart-5: #ef4444;
+    }
+    html.light {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --chart-1: #0284c7;
+      --chart-2: #d97706;
+      --chart-3: #059669;
+      --chart-4: #7c3aed;
+      --chart-5: #dc2626;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      background-color: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { cursor: pointer; font: inherit; color: inherit; background: transparent; border: none; }
+    select { font: inherit; }
+    input[type=range] { accent-color: var(--primary); cursor: pointer; }
+    ul { margin: 0; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.92em; }
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .inline-flex { display: inline-flex; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .shrink-0 { flex-shrink: 0; }
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .space-y-0\.5 > * + * { margin-top: 0.125rem; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .divide-y > * + * { border-top: 1px solid var(--border); }
+    .max-w-7xl { max-width: 80rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .m-0 { margin: 0; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .p-0 { padding: 0; }
+    .p-1\.5 { padding: 0.375rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .pl-4 { padding-left: 1rem; }
+    .pr-2 { padding-right: 0.5rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-1\.5 { padding-top: 0.375rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .w-2\.5 { width: 0.625rem; }
+    .w-3 { width: 0.75rem; }
+    .w-full { width: 100%; }
+    .h-1\.5 { height: 0.375rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .min-w-0 { min-width: 0; }
+    .overflow-x-auto { overflow-x: auto; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .text-left { text-align: left; }
+    .text-right { text-align: right; }
+    .underline { text-decoration: underline; }
+    .list-disc { list-style-type: disc; }
+    .border { border: 1px solid var(--border); }
+    .border-b { border-bottom: 1px solid var(--border); }
+    .border-t { border-top: 1px solid var(--border); }
+    .border-collapse { border-collapse: collapse; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-full { border-radius: 9999px; }
+    .cursor-grab { cursor: grab; }
+    .transition { transition: all 0.15s ease; }
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .bg-\[var\(--content\)\] { background-color: var(--content); }
+    .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+    .bg-\[var\(--secondary\)\] { background-color: var(--secondary); }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-\[var\(--secondary-foreground\)\] { color: var(--secondary-foreground); }
+    .hover\:bg-\[var\(--secondary\)\]:hover { background-color: var(--secondary); }
+    .hover\:opacity-85:hover { opacity: 0.85; }
+    @media (min-width: 640px) {
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-center { align-items: center; }
+      .sm\:justify-between { justify-content: space-between; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:col-span-2 { grid-column: span 2 / span 2; }
+      .sm\:p-4 { padding: 1rem; }
+      .sm\:px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-4 { grid-column: span 4 / span 4; }
+      .lg\:col-span-5 { grid-column: span 5 / span 5; }
+      .lg\:col-span-6 { grid-column: span 6 / span 6; }
+      .lg\:col-span-7 { grid-column: span 7 / span 7; }
+      .lg\:col-span-8 { grid-column: span 8 / span 8; }
+    }
+  </style>
+  <style>
+    .math-box { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.9em; }
+    .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 4px 1px; }
+    .frac > span:last-child { padding: 1px 4px 0; }
+    .mat { display: inline-grid; border-left: 2px solid currentColor; border-right: 2px solid currentColor; border-radius: 4px; padding: 2px 8px; gap: 2px 10px; vertical-align: middle; font-variant-numeric: tabular-nums; }
+    canvas { touch-action: none; }
+    .step-node { transition: all 0.18s ease; cursor: pointer; }
+    .step-active { outline: 2px solid var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="space-y-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Groves 2nd Ed.</span>
+          <span class="text-xs text-[var(--muted-foreground)]">Chapter 5: Inertial Navigation (INS)</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight">Mô phỏng Giải thuật Dẫn đường Quán tính Strapdown INS (Chương 5)</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Trực quan hóa toàn bộ chu trình xây dựng hệ INS: Kiến trúc 4 bước (5.1), Khởi tạo tư thế Leveling &amp; Gyrocompassing (5.6), Giải thuật chạy từng bước trong hệ ECEF (5.3) &amp; NED (5.4), Tối ưu hóa Rodrigues/Coning (5.5), và Lan truyền sai số Schuler / Kênh độ cao (5.7).
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs shrink-0">
+        <a href="./index.html" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 transition" style="text-decoration:none">← Mục lục</a>
+        <button id="btnTheme" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 transition">☀/🌙 Giao diện</button>
+        <button id="btnResetAll" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85 transition">
+          Đặt lại mặc định
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex overflow-x-auto whitespace-nowrap gap-2 pb-1 border-b border-[var(--border)]" role="tablist">
+      <button data-tab="t_arch" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition bg-[var(--primary)] text-[var(--primary-foreground)]">
+        5.1 Kiến trúc &amp; So sánh Hệ
+      </button>
+      <button data-tab="t_align" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+        5.6 Khởi tạo Tư thế (Alignment)
+      </button>
+      <button data-tab="t_ecef" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+        5.3 Quy trình INS Hệ ECEF
+      </button>
+      <button data-tab="t_ned" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+        5.4 Quy trình INS Hệ NED
+      </button>
+      <button data-tab="t_opt" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+        5.5 Rodrigues &amp; Coning
+      </button>
+      <button data-tab="t_err" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+        5.7 Sai số, Schuler &amp; Độ cao
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: 5.1 ARCHITECTURE & FRAME COMPARISON ==================== -->
+    <section id="t_arch" class="tab-panel space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Interactive Pipeline Flowchart -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">Sơ đồ khối Chu trình Xử lý INS (Fig. 5.3, 5.5–5.8)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Chọn hệ quy chiếu rồi bấm vào từng khối để xem công thức và dòng dữ liệu chi tiết.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button data-arch="eci" class="arch-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)]">ECI (5.2)</button>
+              <button data-arch="ecef" class="arch-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)]">ECEF (5.3)</button>
+              <button data-arch="ned" class="arch-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]">NED Cơ bản (5.4)</button>
+              <button data-arch="nedp" class="arch-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)]">NED Chính xác (5.5)</button>
+            </div>
+          </div>
+
+          <!-- Interactive 4-stage flow cards -->
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+              <span class="font-semibold">Đầu vào mỗi chu kỳ τ<sub>i</sub> từ IMU:</span>
+              <span class="font-mono px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">
+                <b>ω</b><sub>ib</sub><sup>b</sup> (Gyro) &amp; <b>f</b><sub>ib</sub><sup>b</sup> (Accel) — đo đối với không gian quán tính <i>i</i>!
+              </span>
+            </div>
+
+            <div id="archFlowGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)] text-[var(--muted-foreground)]">
+              <span><b>Vòng phản hồi (Feedback):</b> Kết quả bước (+) trở thành trạng thái (−) của chu kỳ kế tiếp; vị trí/vận tốc phản hồi ngược vào <b>Mô hình trọng lực</b> và <b>Tốc độ vận chuyển (NED)</b>.</span>
+            </div>
+          </div>
+
+          <!-- Selected Block Inspector -->
+          <div id="archBlockDetail" class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Right: Tilt Leakage Demo + Frame Comparison Table -->
+        <div class="lg:col-span-5 space-y-4 min-w-0">
+          <!-- Why 3D INS is mandatory (5.1) -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
+            <h3 class="text-sm font-semibold">Tại sao xe/tàu chạy mặt phẳng vẫn bắt buộc dùng INS 3D? (Mục 5.1)</h3>
+            <p class="text-[var(--muted-foreground)]">
+              Nếu mặt đặt gia tốc kế nghiêng một góc nhỏ δθ, trọng lực <i>g</i> ≈ 9.81 m/s² sẽ "rò rỉ" thành gia tốc ngang giả <i>a</i><sub>err</sub> = <i>g</i>·sin(δθ) và tích phân thành sai số vị trí ∝ <i>t</i>²!
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="space-y-1">
+                <span>Góc nghiêng δθ: <b id="val_leak_th">10.0 mrad (0.57°)</b></span>
+                <input id="sl_leak_th" type="range" min="0.5" max="100" step="0.5" value="10" class="w-full accent-[var(--primary)]" />
+              </label>
+              <label class="space-y-1">
+                <span>Thời gian tích phân <i>t</i>: <b id="val_leak_t">100 s</b></span>
+                <input id="sl_leak_t" type="range" min="10" max="300" step="10" value="100" class="w-full accent-[var(--primary)]" />
+              </label>
+            </div>
+            <div class="grid grid-cols-3 gap-2 font-mono">
+              <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Gia tốc giả</div>
+                <div id="out_leak_a" class="font-bold text-sm">—</div>
+              </div>
+              <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Sai vận tốc</div>
+                <div id="out_leak_v" class="font-bold text-sm">—</div>
+              </div>
+              <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Sai vị trí</div>
+                <div id="out_leak_r" class="font-bold text-sm" style="color:var(--chart-5)">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Comparison Table -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 text-xs">
+            <h3 class="text-sm font-semibold">So sánh các Hệ triển khai INS (Để chọn đúng kiến trúc)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                    <th class="py-1.5 pr-2">Tiêu chí</th>
+                    <th class="py-1.5 pr-2">ECI (5.2)</th>
+                    <th class="py-1.5 pr-2">ECEF (5.3)</th>
+                    <th class="py-1.5">NED (5.4)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)]">
+                  <tr>
+                    <td class="py-1.5 pr-2 font-medium">Bù tự quay ω<sub>ie</sub></td>
+                    <td class="py-1.5 pr-2">Không</td>
+                    <td class="py-1.5 pr-2">Có (hằng số)</td>
+                    <td class="py-1.5">Có (theo <i>L</i><sub>b</sub>)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 pr-2 font-medium">Transport rate ω<sub>en</sub></td>
+                    <td class="py-1.5 pr-2">Không</td>
+                    <td class="py-1.5 pr-2">Không</td>
+                    <td class="py-1.5"><b>Có (theo <i>v, R</i><sub>N</sub>, <i>R</i><sub>E</sub>)</b></td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 pr-2 font-medium">Kỳ dị ở 2 cực</td>
+                    <td class="py-1.5 pr-2">Không</td>
+                    <td class="py-1.5 pr-2">Không</td>
+                    <td class="py-1.5" style="color:var(--chart-5)">Có (1/cos<i>L</i>, tan<i>L</i>)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 pr-2 font-medium">Tích hợp GNSS</td>
+                    <td class="py-1.5 pr-2">Cần đổi hệ</td>
+                    <td class="py-1.5 pr-2" style="color:var(--chart-3)"><b>Rất tự nhiên</b></td>
+                    <td class="py-1.5">Phổ biến (cần đổi)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 pr-2 font-medium">Đầu ra cho người dùng</td>
+                    <td class="py-1.5 pr-2">Phải biến đổi</td>
+                    <td class="py-1.5 pr-2">Đổi sang LLA/Euler</td>
+                    <td class="py-1.5" style="color:var(--chart-3)"><b>Trực tiếp (LLA, RPY)</b></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-[var(--muted-foreground)]">
+              <b>Mẹo thực chiến (5.4.5):</b> Nếu hệ thống phải bay qua Bắc/Nam Cực mà vẫn muốn dùng hệ cục bộ, hãy dùng <b>Wander-Azimuth (<i>w</i>-frame)</b> (đặt ω<sub>ew,z</sub><sup>w</sup> = 0) hoặc tính toán lõi bằng <b>ECEF</b> rồi đổi sang NED ở khâu xuất kết quả!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 5.6 ATTITUDE INITIALIZATION & ALIGNMENT ==================== -->
+    <section id="t_align" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left 3D Visual + Error vs Latitude Chart -->
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">5.6.2 Tự căn chỉnh tĩnh: Leveling (Fig. 5.14) &amp; Gyrocompassing (Fig. 5.15)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Kéo chuột xoay 3D. Xem IMU đứng yên cảm nhận phản lực trọng trường −<b>g</b> và tốc độ tự quay Trái Đất <b>ω</b><sub>ie</sub> để tự tìm Roll, Pitch, Heading.</p>
+            </div>
+            <button id="btnResetCamAlign" class="px-2.5 py-1 rounded text-xs border border-[var(--border)] hover:bg-[var(--secondary)]">Reset góc nhìn</button>
+          </div>
+          <canvas id="cvAlign3D" class="w-full rounded-lg border border-[var(--border)] cursor-grab" height="330"></canvas>
+          <div class="flex flex-wrap gap-3 text-xs">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-3)"></span><b>f</b><sub>ib</sub><sup>b</sup> = −<b>g</b><sup>b</sup> (Leveling)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-4)"></span><b>ω</b><sub>ie</sub><sup>b</sup> (Gyrocompassing)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-5)"></span>x<sub>b</sub> thật vs Ước lượng</span>
+          </div>
+
+          <!-- Heading error vs Latitude chart (Eq 5.106) -->
+          <div class="space-y-1.5 pt-1">
+            <h3 class="text-xs font-semibold">Sai số Heading |δψ<sub>nb</sub>| theo vĩ độ <i>L</i><sub>b</sub> (Eq. 5.106: tỉ lệ sec <i>L</i><sub>b</sub> = 1/cos <i>L</i><sub>b</sub>)</h3>
+            <canvas id="cvGyroLatChart" class="w-full rounded-lg border border-[var(--border)]" height="175"></canvas>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Tại cực (<i>L</i><sub>b</sub> → ±90°), véc-tơ <b>ω</b><sub>ie</sub> trùng với trục đứng <b>g</b> nên thành phần ngang ω<sub>ie</sub>cos<i>L</i><sub>b</sub> → 0: <b>không thể gyrocompass ở cực!</b>
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Controls & Step-by-Step Alignment Math -->
+        <div class="lg:col-span-6 space-y-4 min-w-0">
+          <!-- True attitude + IMU Grade Presets -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold">1. Tư thế thật &amp; Cấp chính xác IMU (Bơm sai số cảm biến)</h3>
+              <div class="flex flex-wrap gap-1">
+                <button onclick="setAlignGrade('ideal')" class="px-2 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Lý tưởng</button>
+                <button onclick="setAlignGrade('aviation')" class="px-2 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Aviation (0.01°/h)</button>
+                <button onclick="setAlignGrade('tactical')" class="px-2 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Tactical (1°/h)</button>
+                <button onclick="setAlignGrade('mems')" class="px-2 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">MEMS (10°/h)</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <label class="space-y-1">
+                <span>Roll thật φ: <b id="val_al_phi">10°</b></span>
+                <input id="sl_al_phi" type="range" min="-60" max="60" step="1" value="10" class="w-full accent-[var(--primary)]" />
+              </label>
+              <label class="space-y-1">
+                <span>Pitch thật θ: <b id="val_al_th">-8°</b></span>
+                <input id="sl_al_th" type="range" min="-60" max="60" step="1" value="-8" class="w-full accent-[var(--primary)]" />
+              </label>
+              <label class="space-y-1">
+                <span>Heading thật ψ: <b id="val_al_psi">35°</b></span>
+                <input id="sl_al_psi" type="range" min="-180" max="180" step="1" value="35" class="w-full accent-[var(--primary)]" />
+              </label>
+              <label class="space-y-1">
+                <span>Vĩ độ <i>L</i><sub>b</sub>: <b id="val_al_L">21°</b></span>
+                <input id="sl_al_L" type="range" min="-85" max="85" step="1" value="21" class="w-full accent-[var(--primary)]" />
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1 border-t border-[var(--border)]">
+              <label class="space-y-1">
+                <span>Accel Bias δ<i>f</i><sub>x</sub>, δ<i>f</i><sub>y</sub> (mg): <b id="val_al_ba">0.10 mg</b></span>
+                <input id="sl_al_ba" type="range" min="0" max="20" step="0.1" value="0.1" class="w-full accent-[var(--primary)]" />
+              </label>
+              <label class="space-y-1">
+                <span>Gyro Bias δ<i>ω</i><sub>y</sub> (°/hr): <b id="val_al_bg">0.01 °/h</b></span>
+                <input id="sl_al_bg" type="range" min="0" max="15" step="0.01" value="0.01" class="w-full accent-[var(--primary)]" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Computed Coarse Alignment Results -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
+            <h3 class="text-sm font-semibold">2. Kết quả Tính toán Trực tiếp (Eq. 5.101 &amp; 5.105)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono">
+              <div class="p-2.5 rounded bg-[var(--content)] border border-[var(--border)] space-y-1">
+                <div class="text-[var(--muted-foreground)]">Đo từ Accel <b>f̃</b><sub>ib</sub><sup>b</sup> (m/s²):</div>
+                <div id="out_al_fmeas" class="font-semibold">—</div>
+              </div>
+              <div class="p-2.5 rounded bg-[var(--content)] border border-[var(--border)] space-y-1">
+                <div class="text-[var(--muted-foreground)]">Đo từ Gyro <b>ω̃</b><sub>ib</sub><sup>b</sup> (°/hr):</div>
+                <div id="out_al_wmeas" class="font-semibold">—</div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2 math-box">
+              <div><b>Bước 1 — Leveling (5.101) (không cần biết vị trí hay <i>g</i>):</b></div>
+              <div>θ̂<sub>nb</sub> = arctan(<i>f̃</i><sub>x</sub> / √(<i>f̃</i><sub>y</sub>² + <i>f̃</i><sub>z</sub>²)), &nbsp; φ̂<sub>nb</sub> = atan2(−<i>f̃</i><sub>y</sub>, −<i>f̃</i><sub>z</sub>)</div>
+              <div id="out_al_rp" class="font-bold"></div>
+              <div class="pt-1.5 border-t border-[var(--border)]"><b>Bước 2 — Direct Gyrocompassing (5.105) (tận dụng ω<sub>ie,E</sub><sup>n</sup> = 0):</b></div>
+              <div>sin ψ̂ = −ω̃<sub>y</sub> cos φ̂ + ω̃<sub>z</sub> sin φ̂; &nbsp; cos ψ̂ = ω̃<sub>x</sub> cos θ̂ + ω̃<sub>y</sub> sin φ̂ sin θ̂ + ω̃<sub>z</sub> cos φ̂ sin θ̂</div>
+              <div id="out_al_hdg" class="font-bold"></div>
+              <div id="out_al_warn" class="text-[var(--muted-foreground)]"></div>
+            </div>
+          </div>
+
+          <!-- Fine Alignment (5.6.3) -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 text-xs">
+            <h3 class="text-sm font-semibold">3. Căn chỉnh tinh — Fine Alignment (Mục 5.6.3, Fig. 5.17)</h3>
+            <p class="text-[var(--muted-foreground)]">
+              Sau bước căn chỉnh thô (Coarse Alignment), sai số tư thế thường vẫn &gt; 1 mrad. Fine Alignment dùng <b>Bộ lọc Kalman</b> quan sát sự tăng trưởng sai số vận tốc δ<b>v</b> để hiệu chỉnh ngược lại tư thế &amp; bias cảm biến:
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]">
+                <div class="font-semibold">Quasi-Stationary (ZUPT)</div>
+                <div class="text-[var(--muted-foreground)]">Giả sử <b>v</b><sub>eb</sub> = 0. Nhiễu thấp nhất (gió/rung), nhưng <i>không tách rạch ròi</i> được bias gia tốc ngang khỏi sai số góc nghiêng nếu không xoay đầu xe!</div>
+              </div>
+              <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]">
+                <div class="font-semibold">GNSS Alignment</div>
+                <div class="text-[var(--muted-foreground)]">Dùng vị trí/vận tốc GNSS làm chuẩn. Chạy được ngay khi đang di chuyển; khi cơ động (tăng tốc, rẽ), Heading và Accel Bias trở nên <b>quan sát được</b>.</div>
+              </div>
+              <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]">
+                <div class="font-semibold">Transfer Alignment</div>
+                <div class="text-[var(--muted-foreground)]">Lấy chuẩn từ INS/GNSS chính của máy bay mẹ để căn chỉnh tên lửa/UAV trước khi phóng. Chịu nhiễu do rung võng cánh (flexure).</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 5.3 ECEF INS MECHANIZATION ==================== -->
+    <section id="t_ecef" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left: Controls + 4-Step Pipeline + Live Visual -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">5.3 Mô phỏng Giải thuật INS Hệ ECEF (<code>Nav_equations_ECEF</code>)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Bấm từng bước (1→4) hoặc chạy liên tục để thấy <b>ω</b><sub>ib</sub><sup>b</sup>, <b>f</b><sub>ib</sub><sup>b</sup> biến thành (<i>C</i><sub>b</sub><sup>e</sup>, <b>v</b><sub>eb</sub><sup>e</sup>, <b>r</b><sub>eb</sub><sup>e</sup>).</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button id="btnEcefStepSub" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Bước kế (1→4)</button>
+              <button id="btnEcefStepEpoch" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--secondary)]">+1 Chu kỳ τ<sub>i</sub></button>
+              <button id="btnEcefPlay" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)]">▶ Chạy tự động</button>
+              <button id="btnEcefReset" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Reset</button>
+            </div>
+          </div>
+
+          <!-- Scenario + Method Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+            <label class="space-y-1">
+              <span>Kịch bản chuyển động thật</span>
+              <select id="sel_ecef_scen" class="w-full p-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+                <option value="static">1. Đứng yên tại Hà Nội (kiểm chứng bù ω_ie &amp; g)</option>
+                <option value="accel_n" selected>2. Tăng tốc thẳng hướng Bắc (+2 m/s²)</option>
+                <option value="turn">3. Bay vòng tròn rẽ phải (v=100 m/s, ω_z=5°/s)</option>
+                <option value="climb">4. Cất cánh tăng độ cao (Pitch +15°, a_x=+3 m/s²)</option>
+              </select>
+            </label>
+            <label class="space-y-1">
+              <span>Chế độ giải thuật</span>
+              <select id="sel_ecef_mode" class="w-full p-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+                <option value="prec" selected>Chính xác — Rodrigues (5.73, 5.75, 5.85)</option>
+                <option value="approx">Xấp xỉ bậc 1 (5.27, 5.28, 5.36)</option>
+              </select>
+            </label>
+            <label class="space-y-1">
+              <span>Chu kỳ lấy mẫu τ<sub>i</sub> (s): <b id="val_ecef_dt">0.10 s</b></span>
+              <input id="sl_ecef_dt" type="range" min="0.01" max="1.0" step="0.01" value="0.10" class="w-full accent-[var(--primary)]" />
+            </label>
+          </div>
+
+          <!-- 4 Pipeline Steps Visual -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div id="ecef_card_1" class="step-node p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <div class="font-bold">Bước 1: Attitude</div>
+              <div class="text-[var(--muted-foreground)] font-mono">C<sub>b</sub><sup>e</sup>(+) (5.27/5.75)</div>
+            </div>
+            <div id="ecef_card_2" class="step-node p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <div class="font-bold">Bước 2: Force</div>
+              <div class="text-[var(--muted-foreground)] font-mono"><b>f</b><sub>ib</sub><sup>e</sup> = C̄<sub>b</sub><sup>e</sup><b>f</b><sub>ib</sub><sup>b</sup> (5.28)</div>
+            </div>
+            <div id="ecef_card_3" class="step-node p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <div class="font-bold">Bước 3: Velocity</div>
+              <div class="text-[var(--muted-foreground)] font-mono"><b>v</b><sub>eb</sub><sup>e</sup>(+) (5.36)</div>
+            </div>
+            <div id="ecef_card_4" class="step-node p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <div class="font-bold">Bước 4: Position</div>
+              <div class="text-[var(--muted-foreground)] font-mono"><b>r</b><sub>eb</sub><sup>e</sup>(+) (5.38)</div>
+            </div>
+          </div>
+
+          <!-- Live 2D/3D Canvas for ECEF -->
+          <canvas id="cvEcefSim" class="w-full rounded-lg border border-[var(--border)]" height="295"></canvas>
+        </div>
+
+        <!-- Right: Detailed Numerical Trace -->
+        <div class="lg:col-span-5 space-y-3 min-w-0 text-xs">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold">Theo dõi Số liệu Chu kỳ hiện tại</h3>
+              <span id="out_ecef_time" class="font-mono px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">t = 0.00 s (Epoch 0)</span>
+            </div>
+            <div id="out_ecef_explain" class="p-2.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]"></div>
+            <div class="space-y-2 font-mono overflow-x-auto">
+              <div class="p-2 rounded bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">IMU đầu vào (<b>ω</b><sub>ib</sub><sup>b</sup> rad/s &amp; <b>f</b><sub>ib</sub><sup>b</sup> m/s²):</div>
+                <div id="out_ecef_imu">—</div>
+              </div>
+              <div>
+                <div class="text-[var(--muted-foreground)] mb-1">Ma trận tư thế <i>C</i><sub>b</sub><sup>e</sup>(+) (kiểm tra trực giao ||<i>C</i><sup>T</sup><i>C</i> − <i>I</i>||):</div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <div id="mat_ecef_Cbe" class="mat grid-cols-3 text-right"></div>
+                  <div id="out_ecef_orth" class="text-[var(--muted-foreground)]">—</div>
+                </div>
+              </div>
+              <div class="p-2.5 rounded bg-[var(--content)] border border-[var(--border)] space-y-1">
+                <div><b>Bước 2 — Lực riêng ECEF:</b> <span id="out_ecef_fe">—</span></div>
+                <div><b>Bước 3 — Trọng lực g<sub>b</sub><sup>e</sup>:</b> <span id="out_ecef_ge">—</span></div>
+                <div><b>Bước 3 — Coriolis −2Ω<sub>ie</sub><sup>e</sup>v<sub>eb</sub><sup>e</sup>:</b> <span id="out_ecef_cor">—</span></div>
+                <div class="pt-1 border-t border-[var(--border)]"><b>Vận tốc v<sub>eb</sub><sup>e</sup>(+) (m/s):</b> <span id="out_ecef_ve" class="font-bold">—</span></div>
+                <div><b>Vị trí r<sub>eb</sub><sup>e</sup>(+) (m):</b> <span id="out_ecef_re" class="font-bold">—</span></div>
+                <div class="text-[var(--muted-foreground)]">Quy đổi LLA tương đương: <span id="out_ecef_lla">—</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5 text-[var(--muted-foreground)]">
+            <div class="font-semibold text-[var(--foreground)]">Điểm cốt lõi cần nhớ khi code INS Hệ ECEF:</div>
+            <ul class="list-disc pl-4 space-y-1">
+              <li><b>Tư thế (5.24):</b> Phải trừ tốc độ tự quay Trái Đất <b>−Ω<sub>ie</sub><sup>e</sup> C<sub>b</sub><sup>e</sup></b> vì Gyro đo đối với ECI, còn <i>C</i><sub>b</sub><sup>e</sup> gắn với Trái Đất đang quay!</li>
+              <li><b>Vận tốc (5.35):</b> Gia tốc ly tâm −<b>Ω</b><sub>ie</sub><sup>2</sup><b>r</b> đã được gộp sẵn vào <b>g</b><sub>b</sub><sup>e</sup> (từ Mục 2.4.7), nên trong phương trình vận tốc chỉ còn <b>+g</b><sub>b</sub><sup>e</sup> và <b>−2Ω<sub>ie</sub><sup>e</sup>v<sub>eb</sub><sup>e</sup></b> (Coriolis).</li>
+              <li><b>Không bị kỳ dị ở cực</b> và cực kỳ tiện ghép lỏng/chặt với GNSS (vốn xuất kết quả ECEF).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 5.4 NED INS MECHANIZATION ==================== -->
+    <section id="t_ned" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">5.4 Mô phỏng Giải thuật INS Hệ Cục bộ NED (<code>Nav_equations_NED</code>)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Điểm khác biệt lớn nhất so với ECEF: xuất hiện <b>Transport Rate ω<sub>en</sub><sup>n</sup> (5.44)</b> và cập nhật vị trí đường cong <i>h → L → λ</i> (5.56).</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button id="btnNedStepSub" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Bước kế (1→4)</button>
+              <button id="btnNedStepEpoch" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--secondary)]">+1 Chu kỳ τ<sub>i</sub></button>
+              <button id="btnNedPlay" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)]">▶ Chạy tự động</button>
+              <button id="btnNedReset" class="px-2.5 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Reset</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+            <label class="space-y-1">
+              <span>Kịch bản chuyển động thật</span>
+              <select id="sel_ned_scen" class="w-full p-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+                <option value="static">1. Đứng yên tại Hà Nội (ω_en = 0, chỉ còn ω_ie)</option>
+                <option value="east_fast" selected>2. Bay nhanh hướng Đông (v_E = 250 m/s → rõ ω_en!)</option>
+                <option value="turn">3. Bay vòng tròn rẽ phải (v=100 m/s, ω_z=5°/s)</option>
+                <option value="climb">4. Cất cánh tăng độ cao (Pitch +15°, a_x=+3 m/s²)</option>
+              </select>
+            </label>
+            <label class="space-y-1">
+              <span>Vĩ độ khởi đầu <i>L</i><sub>0</sub> (°): <b id="val_ned_L0">21°</b></span>
+              <input id="sl_ned_L0" type="range" min="-85" max="85" step="1" value="21" class="w-full accent-[var(--primary)]" />
+            </label>
+            <label class="space-y-1">
+              <span>Chu kỳ τ<sub>i</sub> (s): <b id="val_ned_dt">0.10 s</b></span>
+              <input id="sl_ned_dt" type="range" min="0.01" max="1.0" step="0.01" value="0.10" class="w-full accent-[var(--primary)]" />
+            </label>
+          </div>
+
+          <!-- 4 Pipeline Steps Visual -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div id="ned_card_1" class="step-node p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <div class="font-bold">Bước 1: Attitude</div>
+              <div class="text-[var(--muted-foreground)] font-mono">C<sub>b</sub><sup>n</sup>(+) (5.46/5.76)</div>
+            </div>
+            <div id="ned_card_2" class="step-node p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <div class="font-bold">Bước 2: Force</div>
+              <div class="text-[var(--muted-foreground)] font-mono"><b>f</b><sub>ib</sub><sup>n</sup> = C̄<sub>b</sub><sup>n</sup><b>f</b><sub>ib</sub><sup>b</sup> (5.47)</div>
+            </div>
+            <div id="ned_card_3" class="step-node p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <div class="font-bold">Bước 3: Velocity</div>
+              <div class="text-[var(--muted-foreground)] font-mono"><b>v</b><sub>eb</sub><sup>n</sup>(+) (5.54)</div>
+            </div>
+            <div id="ned_card_4" class="step-node p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <div class="font-bold">Bước 4: Position</div>
+              <div class="text-[var(--muted-foreground)] font-mono">h → L → λ (5.56)</div>
+            </div>
+          </div>
+
+          <canvas id="cvNedSim" class="w-full rounded-lg border border-[var(--border)]" height="295"></canvas>
+        </div>
+
+        <div class="lg:col-span-5 space-y-3 min-w-0 text-xs">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold">Chi tiết Thông số NED (Hệ Cục bộ)</h3>
+              <span id="out_ned_time" class="font-mono px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">t = 0.00 s (Epoch 0)</span>
+            </div>
+            <div id="out_ned_explain" class="p-2.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]"></div>
+            <div class="space-y-2 font-mono">
+              <div class="p-2.5 rounded bg-[var(--content)] border border-[var(--border)] space-y-1">
+                <div><b>Tự quay ω<sub>ie</sub><sup>n</sup> (5.41):</b> <span id="out_ned_wie">—</span></div>
+                <div><b>Transport ω<sub>en</sub><sup>n</sup> (5.44):</b> <span id="out_ned_wen" style="color:var(--chart-2)">—</span></div>
+                <div class="text-[var(--muted-foreground)]">ω<sub>en</sub><sup>n</sup> = [ v<sub>E</sub>/(R<sub>E</sub>+h), −v<sub>N</sub>/(R<sub>N</sub>+h), −v<sub>E</sub>·tan(L)/(R<sub>E</sub>+h) ]<sup>T</sup></div>
+              </div>
+              <div class="p-2.5 rounded bg-[var(--content)] border border-[var(--border)] space-y-1">
+                <div><b>Bước 1 — Euler (φ, θ, ψ):</b> <span id="out_ned_rpy" class="font-bold">—</span></div>
+                <div><b>Bước 2 — Lực riêng f<sub>ib</sub><sup>n</sup>:</b> <span id="out_ned_fn">—</span></div>
+                <div><b>Bước 3 — Trọng lực g<sub>b</sub><sup>n</sup>:</b> <span id="out_ned_gn">—</span></div>
+                <div><b>Bước 3 — −(Ω<sub>en</sub><sup>n</sup> + 2Ω<sub>ie</sub><sup>n</sup>)v<sub>eb</sub><sup>n</sup>:</b> <span id="out_ned_cor">—</span></div>
+                <div class="pt-1 border-t border-[var(--border)]"><b>Vận tốc v<sub>eb</sub><sup>n</sup>(+) [N,E,D]:</b> <span id="out_ned_vn" class="font-bold">—</span></div>
+                <div><b>Vị trí (L, λ, h):</b> <span id="out_ned_lla" class="font-bold">—</span></div>
+                <div class="pt-1 border-t border-[var(--border)] text-[var(--muted-foreground)]">
+                  <b>Đối chiếu chéo vs INS ECEF:</b> <span id="out_ned_diff" style="color:var(--chart-3)">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5 text-[var(--muted-foreground)]">
+            <div class="font-semibold text-[var(--foreground)]">3 Lưu ý "sống còn" khi cài đặt hệ NED (5.4):</div>
+            <ul class="list-disc pl-4 space-y-1">
+              <li><b>Hệ số 1 vs 2 ở bước vận tốc (5.53):</b> Trong <b>−(Ω<sub>en</sub><sup>n</sup> + 2Ω<sub>ie</sub><sup>n</sup>)v<sub>eb</sub><sup>n</sup></b>, ω<sub>ie</sub> nhân <b>2</b> (Coriolis), còn ω<sub>en</sub> chỉ nhân <b>1</b> (do xoay trục chiếu khi di chuyển trên mặt cong)!</li>
+              <li><b>Thứ tự cập nhật vị trí (5.56):</b> Bắt buộc tính <b><i>h</i><sub>b</sub>(+) trước → rồi đến <i>L</i><sub>b</sub>(+) → cuối cùng mới đến λ<sub>b</sub>(+)</b> vì <i>L</i>(+) cần <i>h</i>(+) và λ(+) cần cả <i>h</i>(+), <i>L</i>(+).</li>
+              <li><b>Kỳ dị cực:</b> Thử kéo vĩ độ <i>L</i><sub>0</sub> lên 85° trong kịch bản bay Đông — xem thành phần thứ 3 của ω<sub>en</sub><sup>n</sup> (−<i>v</i><sub>E</sub>tan<i>L</i>/<i>R</i><sub>E</sub>) tăng vọt!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 5.5 RODRIGUES, CONING & OPTIMIZATION ==================== -->
+    <section id="t_opt" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left: Table 5.1 Live Experiment + Coning 3D -->
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <h2 class="text-sm font-semibold">5.5.1 So sánh Bậc 1 vs Bậc 2 vs Rodrigues Chính xác (Eq. 5.71–5.73, Table 5.1)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Khi phương tiện quay nhanh hoặc tần số cập nhật thấp (bước góc |<b>α</b>| = |<b>ω</b>|τ<sub>i</sub> lớn), xấp xỉ bậc 1 <i>I</i> + [<b>α</b>∧] làm ma trận <i>C</i> mất trực giao và trôi góc cực nhanh!
+          </p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="space-y-1">
+              <span>Tốc độ quay |<b>ω</b>| (°/s): <b id="val_opt_w">180 °/s</b></span>
+              <input id="sl_opt_w" type="range" min="10" max="500" step="10" value="180" class="w-full accent-[var(--primary)]" />
+            </label>
+            <label class="space-y-1">
+              <span>Tần số cập nhật <i>f</i><sub>s</sub> (Hz): <b id="val_opt_fs">50 Hz</b></span>
+              <input id="sl_opt_fs" type="range" min="10" max="400" step="10" value="50" class="w-full accent-[var(--primary)]" />
+            </label>
+          </div>
+          <canvas id="cvRodrigues" class="w-full rounded-lg border border-[var(--border)]" height="240"></canvas>
+          <div id="out_opt_table" class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] font-mono text-xs space-y-1"></div>
+        </div>
+
+        <!-- Right: Coning Motion Visualizer (5.5.4) -->
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">5.5.4 Hiệu ứng Coning (Dao động hình nón) &amp; Sculling</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Dao động góc đồng bộ lệch pha 90° quanh trục X &amp; Y gây ra độ trôi góc không đổi quanh trục Z!</p>
+            </div>
+            <button id="btnPlayCone" class="px-3 py-1 rounded text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">⏸ Tạm dừng</button>
+          </div>
+          <canvas id="cvConing" class="w-full rounded-lg border border-[var(--border)]" height="240"></canvas>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="space-y-1">
+              <span>Biên độ góc nón θ<sub>c</sub> (°): <b id="val_cone_amp">15°</b></span>
+              <input id="sl_cone_amp" type="range" min="2" max="35" step="1" value="15" class="w-full accent-[var(--primary)]" />
+            </label>
+            <label class="space-y-1">
+              <span>Tần số rung <i>f</i><sub>v</sub> (Hz): <b id="val_cone_freq">10 Hz</b></span>
+              <input id="sl_cone_freq" type="range" min="1" max="50" step="1" value="10" class="w-full accent-[var(--primary)]" />
+            </label>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs space-y-1.5">
+            <div id="out_cone_drift" class="font-mono font-bold"></div>
+            <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+              <li><b>Coning (5.5.4):</b> Phép quay 3D không giao hoán → tổng 2 bước quay nhỏ tạo thêm số hạng chéo ½(<b>α</b><sub>1</sub> ∧ <b>α</b><sub>2</sub>). Cần thuật toán <b>bù Coning đa tốc độ</b> (lấy mẫu gyro tần số cao 400–2000 Hz, tích phân coning rồi mới cập nhật <i>C</i><sub>b</sub><sup>n</sup>).</li>
+              <li><b>Sculling:</b> Dao động góc đồng bộ với dao động tịnh tiến gây trôi vận tốc dọc trục vuông góc thứ 3.</li>
+              <li><b>Trực chuẩn hóa (5.79–5.80):</b> Định kỳ trực giao hóa lại <i>C</i> để triệt tiêu sai số làm tròn số thực dấu phẩy động.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: 5.7 INS ERROR PROPAGATION ==================== -->
+    <section id="t_err" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left Controls & IMU Grade Presets (Table 5.2) -->
+        <div class="lg:col-span-4 space-y-4 min-w-0 text-xs">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <h2 class="text-sm font-semibold">Tham số Nguồn sai số INS (Table 5.2)</h2>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setErrPreset('tactical')" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Tactical (Table 5.2)</button>
+              <button onclick="setErrPreset('cal_tact')" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Tactical đã Calib</button>
+              <button onclick="setErrPreset('aviation')" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Aviation (Table 5.2)</button>
+              <button onclick="setErrPreset('book518')" class="px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">Ví dụ Fig. 5.18/5.24</button>
+            </div>
+
+            <label class="block space-y-1">
+              <div class="flex justify-between"><span>Sai vận tốc đầu δ<i>v</i><sub>0</sub> (m/s)</span><b id="val_e_v0" class="font-mono">0.10</b></div>
+              <input id="sl_e_v0" type="range" min="0" max="0.5" step="0.01" value="0.10" class="w-full accent-[var(--primary)]" />
+            </label>
+            <label class="block space-y-1">
+              <div class="flex justify-between"><span>Sai góc nghiêng đầu δψ<sub>0</sub> (mrad)</span><b id="val_e_psi0" class="font-mono">1.00</b></div>
+              <input id="sl_e_psi0" type="range" min="0" max="5" step="0.1" value="1.0" class="w-full accent-[var(--primary)]" />
+            </label>
+            <label class="block space-y-1">
+              <div class="flex justify-between"><span>Accel Bias <i>b</i><sub>a</sub> (mg, 1 mg ≈ 0.01 m/s²)</span><b id="val_e_ba" class="font-mono">1.00</b></div>
+              <input id="sl_e_ba" type="range" min="0" max="10" step="0.1" value="1.0" class="w-full accent-[var(--primary)]" />
+            </label>
+            <label class="block space-y-1">
+              <div class="flex justify-between"><span>Gyro Bias <i>b</i><sub>g</sub> (°/hr)</span><b id="val_e_bg" class="font-mono">2.06</b></div>
+              <input id="sl_e_bg" type="range" min="0" max="15" step="0.01" value="2.06" class="w-full accent-[var(--primary)]" />
+            </label>
+            <label class="block space-y-1">
+              <div class="flex justify-between"><span>Sai độ cao đầu δ<i>h</i><sub>0</sub> (m)</span><b id="val_e_h0" class="font-mono">10</b></div>
+              <input id="sl_e_h0" type="range" min="0" max="50" step="1" value="10" class="w-full accent-[var(--primary)]" />
+            </label>
+          </div>
+
+          <!-- Schuler & Vertical Physics Summary -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+            <h3 class="text-sm font-semibold">Tại sao Kênh ngang ổn định còn Kênh đứng bùng nổ?</h3>
+            <div class="p-2.5 rounded bg-[var(--content)] border border-[var(--border)] math-box space-y-1.5">
+              <div><b>Kênh ngang (5.120) — Phản hồi ÂM (Schuler):</b></div>
+              <div>δr̈<sub>h</sub> = −(<i>g</i> / <i>r</i><sub>eS</sub><sup>e</sup>) δ<i>r</i><sub>h</sub> &nbsp;⇒&nbsp; τ<sub>s</sub> = 2π√(<i>r</i>/<i>g</i>) ≈ <b>84.4 phút</b></div>
+              <div class="pt-1 border-t border-[var(--border)]"><b>Kênh đứng (5.123) — Phản hồi DƯƠNG:</b></div>
+              <div>δḧ<sub>b</sub> = +(2<i>g</i> / <i>r</i><sub>eS</sub><sup>e</sup>) δ<i>h</i><sub>b</sub> &nbsp;⇒&nbsp; <b>Tăng hàm mũ!</b></div>
+            </div>
+            <p class="text-[var(--muted-foreground)]">
+              • Sai vị trí ngang → trọng lực tính toán nghiêng ngược chiều → kéo sai số quay lại (dao động Schuler bị chặn với <i>b</i><sub>a</sub>, δψ<sub>0</sub>; riêng <b>Gyro bias <i>b</i><sub>g</sub> vẫn trôi tuyến tính không giới hạn!</b>).<br/>
+              • Sai độ cao dương → mô hình tính trọng lực yếu hơn thực tế → dư gia tốc giả hướng lên → càng đẩy độ cao tăng vọt (nhân đôi sau mỗi ~7 phút). Do đó INS <b>bắt buộc</b> cần hỗ trợ kênh đứng (Barometer / GNSS)!
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: 3 Interactive Plots -->
+        <div class="lg:col-span-8 space-y-4 min-w-0">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+              <h3 class="text-sm font-semibold">1. Lan truyền Ngắn hạn (0–300 s) — Fig. 5.18</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">δ<i>v</i><sub>0</sub>∝<i>t</i>, <i>b</i><sub>a</sub> &amp; δψ<sub>0</sub>∝<i>t</i>², <b><i>b</i><sub>g</sub>∝<i>t</i>³</b> (Eq. 5.112–5.117)</p>
+              <canvas id="cvErrShort" class="w-full rounded-lg border border-[var(--border)]" height="225"></canvas>
+              <div id="out_err_short" class="text-xs font-mono text-[var(--muted-foreground)]"></div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+              <h3 class="text-sm font-semibold">2. Kênh Độ cao Mất ổn định (0–30 phút) — Fig. 5.26</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Phản hồi dương Eq. (5.123): δ<i>h</i>(<i>t</i>) = δ<i>h</i><sub>0</sub> cosh(ω<sub>v</sub><i>t</i>) + (δ<i>v</i><sub>0</sub>/ω<sub>v</sub>) sinh(ω<sub>v</sub><i>t</i>)</p>
+              <canvas id="cvErrVert" class="w-full rounded-lg border border-[var(--border)]" height="225"></canvas>
+              <div id="out_err_vert" class="text-xs font-mono text-[var(--muted-foreground)]"></div>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold">3. Lan truyền Trung/Dài hạn &amp; Dao động Schuler (0–4 giờ) — Fig. 5.24 &amp; Table 5.3</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Nhìn rõ: <i>b</i><sub>a</sub> và δψ<sub>0</sub> dao động tuần hoàn chu kỳ ~84.4 phút (bị chặn), còn <b>Gyro Bias <i>b</i><sub>g</sub></b> tăng mãi theo đường thẳng!</p>
+              </div>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-1)"></span><i>b</i><sub>a</sub></span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-2)"></span>δψ<sub>0</sub></span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-5)"></span><b><i>b</i><sub>g</sub> (Gyro)</b></span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-3)"></span>δ<i>v</i><sub>0</sub></span>
+              </div>
+            </div>
+            <canvas id="cvErrSchuler" class="w-full rounded-lg border border-[var(--border)]" height="235"></canvas>
+            <div id="out_err_schuler" class="text-xs font-mono text-[var(--muted-foreground)]"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer: References -->
+    <footer class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 text-xs space-y-1.5">
+      <div class="font-semibold text-[var(--foreground)]">Nguồn tham khảo (References — Chapter 5)</div>
+      <ul class="space-y-1 text-[var(--muted-foreground)] list-disc pl-4">
+        <li>
+          <b>Giáo trình gốc:</b> Paul D. Groves, <i>Principles of GNSS, Inertial, and Multisensor Integrated Navigation Systems</i>, 2nd Edition — <b>Chapter 5: Inertial Navigation</b> (Mục 5.1 – 5.7).
+        </li>
+        <li>
+          <b>Mã nguồn MATLAB mẫu (.m) của tác giả:</b>
+          <a href="https://github.com/zbai/MATLAB-Groves/tree/master/MATLAB" target="_blank" rel="noopener noreferrer" class="underline font-mono" style="color:var(--primary)">https://github.com/zbai/MATLAB-Groves/tree/master/MATLAB</a>
+          <span>(gồm <code>Nav_equations_ECEF.m</code>, <code>Nav_equations_NED.m</code>, <code>Nav_equations_ECI.m</code>, <code>Initialize_NED.m</code>, <code>Gravity_ECEF.m</code>, <code>Gravity_NED.m</code>).</span>
+        </li>
+      </ul>
+    </footer>
+  </div>
+
+  <script>
+    // ==================== CONSTANTS & MATH UTILITIES ====================
+    const R0 = 6378137.0;
+    const F_WGS84 = 1 / 298.257223563;
+    const RP = R0 * (1 - F_WGS84);
+    const E2 = 2 * F_WGS84 - F_WGS84 * F_WGS84;
+    const OMEGA_IE = 7.292115e-5; // rad/s
+    const MU = 3.986004418e14;
+    const J2 = 1.082627e-3;
+    const DEG = Math.PI / 180;
+    const RAD = 180 / Math.PI;
+    const DHR_TO_RADS = DEG / 3600; // deg/hr -> rad/s
+    const RADS_TO_DHR = 3600 / DEG;
+    const G0_STD = 9.80665;
+
+    function calcRN(L) { const s = Math.sin(L); return (R0 * (1 - E2)) / Math.pow(1 - E2 * s * s, 1.5); }
+    function calcRE(L) { const s = Math.sin(L); return R0 / Math.sqrt(1 - E2 * s * s); }
+
+    function skew(v) {
+      return [
+        [0, -v[2], v[1]],
+        [v[2], 0, -v[0]],
+        [-v[1], v[0], 0]
+      ];
+    }
+    function matMul(A, B) {
+      const C = [[0,0,0],[0,0,0],[0,0,0]];
+      for (let i = 0; i < 3; i++)
+        for (let j = 0; j < 3; j++)
+          for (let k = 0; k < 3; k++) C[i][j] += A[i][k] * B[k][j];
+      return C;
+    }
+    function matAdd(A, B, sB = 1) {
+      return A.map((r, i) => r.map((v, j) => v + sB * B[i][j]));
+    }
+    function matScale(A, s) { return A.map(r => r.map(v => v * s)); }
+    function matT(A) { return [[A[0][0],A[1][0],A[2][0]],[A[0][1],A[1][1],A[2][1]],[A[0][2],A[1][2],A[2][2]]]; }
+    function matVec(A, v) {
+      return [
+        A[0][0]*v[0] + A[0][1]*v[1] + A[0][2]*v[2],
+        A[1][0]*v[0] + A[1][1]*v[1] + A[1][2]*v[2],
+        A[2][0]*v[0] + A[2][1]*v[1] + A[2][2]*v[2]
+      ];
+    }
+    function vecAdd(a, b, sb = 1) { return [a[0] + sb*b[0], a[1] + sb*b[1], a[2] + sb*b[2]]; }
+    function vecScale(a, s) { return [a[0]*s, a[1]*s, a[2]*s]; }
+    function vecNorm(a) { return Math.hypot(a[0], a[1], a[2]); }
+    function eye3() { return [[1,0,0],[0,1,0],[0,0,1]]; }
+
+    function rodrigues(alpha) {
+      const mag = vecNorm(alpha);
+      const S = skew(alpha);
+      if (mag < 1e-8) return matAdd(eye3(), S);
+      const S2 = matMul(S, S);
+      const c1 = Math.sin(mag) / mag;
+      const c2 = (1 - Math.cos(mag)) / (mag * mag);
+      return matAdd(matAdd(eye3(), S, c1), S2, c2);
+    }
+    function avgCbb(alpha) {
+      // Eq (5.84)
+      const mag = vecNorm(alpha);
+      const S = skew(alpha);
+      if (mag < 1e-8) return matAdd(eye3(), S, 0.5);
+      const S2 = matMul(S, S);
+      const c1 = (1 - Math.cos(mag)) / (mag * mag);
+      const c2 = (1 - Math.sin(mag) / mag) / (mag * mag);
+      return matAdd(matAdd(eye3(), S, c1), S2, c2);
+    }
+    function eulerToCbn(phi, th, psi) {
+      const cp = Math.cos(phi), sp = Math.sin(phi);
+      const ct = Math.cos(th), st = Math.sin(th);
+      const cy = Math.cos(psi), sy = Math.sin(psi);
+      return [
+        [ct * cy, -cp * sy + sp * st * cy, sp * sy + cp * st * cy],
+        [ct * sy,  cp * cy + sp * st * sy, -sp * cy + cp * st * sy],
+        [-st,      sp * ct,                cp * ct]
+      ];
+    }
+    function cbnToEuler(C) {
+      const phi = Math.atan2(C[2][1], C[2][2]);
+      const th = -Math.asin(Math.max(-1, Math.min(1, C[2][0])));
+      const psi = Math.atan2(C[1][0], C[0][0]);
+      return [phi, th, psi];
+    }
+    function calcCen(L, lam) {
+      const sL = Math.sin(L), cL = Math.cos(L), sLa = Math.sin(lam), cLa = Math.cos(lam);
+      return [
+        [-sL*cLa, -sL*sLa,  cL],
+        [-sLa,     cLa,     0],
+        [-cL*cLa, -cL*sLa, -sL]
+      ];
+    }
+    function llaToEcef(L, lam, h) {
+      const RE = calcRE(L);
+      return [
+        (RE + h) * Math.cos(L) * Math.cos(lam),
+        (RE + h) * Math.cos(L) * Math.sin(lam),
+        ((1 - E2) * RE + h) * Math.sin(L)
+      ];
+    }
+    function ecefToLla(r) {
+      const lam = Math.atan2(r[1], r[0]);
+      const p = Math.hypot(r[0], r[1]);
+      let L = Math.atan2(r[2], p * (1 - E2));
+      let h = 0;
+      for (let i = 0; i < 6; i++) {
+        const RE = calcRE(L);
+        h = p / Math.max(1e-9, Math.cos(L)) - RE;
+        L = Math.atan2(r[2], p * (1 - E2 * RE / (RE + h)));
+      }
+      return [L, lam, h];
+    }
+    function gravityNED(L, h) {
+      const s = Math.sin(L);
+      const g0 = (9.7803253359 * (1 + 0.001931853 * s * s)) / Math.sqrt(1 - E2 * s * s);
+      const fac = 1 - (2 / R0) * (1 + F_WGS84 * (1 - 2*s*s) + (OMEGA_IE*OMEGA_IE*R0*R0*RP)/MU) * h + (3 / (R0*R0)) * h * h;
+      const gD = g0 * fac;
+      const gN = -8.08e-9 * h * Math.sin(2 * L);
+      return [gN, 0, gD];
+    }
+    function gravityECEF(r) {
+      // Groves Gravity_ECEF (2.142) + centrifugal (2.133)
+      const mag = vecNorm(r);
+      if (mag < 1) return [0, 0, 0];
+      const zScale = 5 * (r[2] / mag) * (r[2] / mag);
+      const k = 1.5 * J2 * (R0 / mag) * (R0 / mag);
+      const c = -MU / (mag * mag * mag);
+      const gam = [
+        c * (r[0] + k * (1 - zScale) * r[0]),
+        c * (r[1] + k * (1 - zScale) * r[1]),
+        c * (r[2] + k * (3 - zScale) * r[2])
+      ];
+      return [
+        gam[0] + OMEGA_IE * OMEGA_IE * r[0],
+        gam[1] + OMEGA_IE * OMEGA_IE * r[1],
+        gam[2]
+      ];
+    }
+    function orthError(C) {
+      const E = matAdd(matMul(matT(C), C), eye3(), -1);
+      let s = 0;
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) s += E[i][j] * E[i][j];
+      return Math.sqrt(s);
+    }
+    function fmtMat(M) { return M.flat().map(v => `<span>${v.toFixed(4)}</span>`).join(''); }
+    function fmtV(v, d = 3) { return `[${v.map(x => x.toFixed(d)).join(', ')}]`; }
+
+    // ==================== THEME & SAFE HIDPI CANVAS ====================
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      const get = (v, fb) => cs.getPropertyValue(v).trim() || fb;
+      return {
+        fg: get('--foreground', '#e2e8f0'),
+        muted: get('--muted-foreground', '#94a3b8'),
+        border: get('--border', '#334155'),
+        card: get('--card', '#1e293b'),
+        content: get('--content', '#0f172a'),
+        primary: get('--primary', '#3b82f6'),
+        c1: get('--chart-1', '#38bdf8'),
+        c2: get('--chart-2', '#f59e0b'),
+        c3: get('--chart-3', '#10b981'),
+        c4: get('--chart-4', '#a855f7'),
+        c5: get('--chart-5', '#ef4444'),
+      };
+    }
+
+    function setupCanvas(cv) {
+      if (!cv.dataset.baseH) cv.dataset.baseH = cv.getAttribute('height') || '300';
+      const h = parseInt(cv.dataset.baseH, 10);
+      cv.style.height = h + 'px';
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.getBoundingClientRect();
+      const w = Math.max(260, Math.round(rect.width || cv.clientWidth || 500));
+      const tw = Math.round(w * dpr), th = Math.round(h * dpr);
+      if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width = 2, label = '', ldx = 5, ldy = -5) {
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+      if (len < 1.5) return;
+      const ux = dx / len, uy = dy / len, head = Math.min(9, len * 0.35);
+      ctx.save();
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head*ux + head*0.42*uy, y2 - head*uy - head*0.42*ux);
+      ctx.lineTo(x2 - head*ux - head*0.42*uy, y2 - head*uy + head*0.42*ux);
+      ctx.closePath(); ctx.fill();
+      if (label) { ctx.font = 'bold 12px sans-serif'; ctx.fillText(label, x2 + ldx, y2 + ldy); }
+      ctx.restore();
+    }
+
+    function makeProj(yaw, pitch) {
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+      return v => {
+        const x1 = cy*v[0] - sy*v[1], y1 = sy*v[0] + cy*v[1], z1 = v[2];
+        const y2 = cp*y1 - sp*z1, z2 = sp*y1 + cp*z1;
+        return [x1, -z2, y2];
+      };
+    }
+    function attachDrag(cv, cam, fn) {
+      let drag = false, lx = 0, ly = 0;
+      cv.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); });
+      cv.addEventListener('pointermove', e => {
+        if (!drag) return;
+        cam.yaw += (e.clientX - lx) * 0.008;
+        cam.pitch = Math.max(-1.4, Math.min(1.4, cam.pitch + (e.clientY - ly) * 0.008));
+        lx = e.clientX; ly = e.clientY; fn();
+      });
+      cv.addEventListener('pointerup', () => drag = false);
+      cv.addEventListener('pointercancel', () => drag = false);
+    }
+
+    // ==================== TAB SWITCHING ====================
+    let activeTab = 't_arch';
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        tabBtns.forEach(b => {
+          const on = b.dataset.tab === activeTab;
+          b.className = on
+            ? 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]';
+        });
+        tabPanels.forEach(p => p.classList.toggle('hidden', p.id !== activeTab));
+        redrawActive();
+      });
+    });
+
+    // ==================== TAB 1: 5.1 ARCHITECTURE ====================
+    let curArch = 'ned', curArchStep = 0;
+    const archData = {
+      eci: {
+        name: 'Hệ Quán tính ECI (Mục 5.2, Fig. 5.5)',
+        steps: [
+          { title: '1. Cập nhật Tư thế C_b^i', eq: 'C_b^i(+) = C_b^i(−) · exp([α_ib^b ∧])  (5.10 / 5.13)', desc: 'Đơn giản nhất: chỉ tích phân thẳng tốc độ góc Gyro ω_ib^b, không cần trừ ω_ie hay ω_en.' },
+          { title: '2. Biến đổi Lực riêng f_ib^i', eq: 'f_ib^i ≈ ½(C_b^i(−) + C_b^i(+)) f_ib^b  (5.16)', desc: 'Chiếu lực riêng từ trục Body b sang hệ Quán tính i bằng ma trận tư thế trung bình.' },
+          { title: '3. Cập nhật Vận tốc v_ib^i', eq: 'v_ib^i(+) = v_ib^i(−) + (f_ib^i + γ_ib^i(r_ib^i(−))) τ_i  (5.18, 5.20)', desc: 'Chỉ cộng thêm hấp dẫn thuần túy γ_ib^i (2.141) — KHÔNG có Coriolis và KHÔNG có lực ly tâm!' },
+          { title: '4. Cập nhật Vị trí r_ib^i', eq: 'r_ib^i(+) = r_ib^i(−) + ½(v_ib^i(−) + v_ib^i(+)) τ_i  (5.23)', desc: 'Tích phân hình thang vận tốc. Nhược điểm: muốn xuất vị trí/tư thế mặt đất phải biến đổi qua C_i^e (rất nhạy sai số thời gian).' }
+        ]
+      },
+      ecef: {
+        name: 'Hệ Gắn Trái Đất ECEF (Mục 5.3, Fig. 5.6)',
+        steps: [
+          { title: '1. Cập nhật Tư thế C_b^e', eq: 'C_b^e(+) = C_b^e(−) C_{b+}^{b−} − Ω_ie^e C_b^e(−) τ_i  (5.27 / 5.75)', desc: 'Phải trừ đi tốc độ tự quay Trái Đất Ω_ie^e (hằng số quanh trục z_e) vì Gyro đo so với không gian sao.' },
+          { title: '2. Biến đổi Lực riêng f_ib^e', eq: 'f_ib^e = C̄_b^e f_ib^b  (5.28 / 5.85)', desc: 'Dùng C̄_b^e trung bình (hoặc công thức chính xác 5.85 có trừ ½ Ω_ie^e C_b^e(−) τ_i).' },
+          { title: '3. Cập nhật Vận tốc v_eb^e', eq: 'v_eb^e(+) = v_eb^e(−) + (f_ib^e + g_b^e(r_eb^e(−)) − 2Ω_ie^e v_eb^e(−)) τ_i  (5.36)', desc: 'Dùng Trọng lực g_b^e (đã bao gồm lực ly tâm!) và trừ gia tốc Coriolis 2Ω_ie^e v_eb^e. Không có Transport Rate!' },
+          { title: '4. Cập nhật Vị trí r_eb^e', eq: 'r_eb^e(+) = r_eb^e(−) + ½(v_eb^e(−) + v_eb^e(+)) τ_i  (5.38)', desc: 'Tọa độ Cartesian (x,y,z) không bao giờ gặp kỳ dị ở hai cực và khớp trực tiếp với đầu ra GNSS!' }
+        ]
+      },
+      ned: {
+        name: 'Hệ Cục bộ NED Cơ bản (Mục 5.4, Fig. 5.7)',
+        steps: [
+          { title: '1. Cập nhật Tư thế C_b^n', eq: 'C_b^n(+) ≈ C_b^n(−)(I + Ω_ib^b τ_i) − (Ω_ie^n(−) + Ω_en^n(−)) C_b^n(−) τ_i  (5.46)', desc: 'Phải trừ cả tự quay Trái Đất Ω_ie^n (phụ thuộc L_b) VÀ tốc độ vận chuyển Ω_en^n (do mặt cong Trái Đất khi xe chạy).' },
+          { title: '2. Biến đổi Lực riêng f_ib^n', eq: 'f_ib^n ≈ ½(C_b^n(−) + C_b^n(+)) f_ib^b  (5.47)', desc: 'Chiếu lực riêng sang 3 trục Bắc–Đông–Xuống (NED).' },
+          { title: '3. Cập nhật Vận tốc v_eb^n', eq: 'v_eb^n(+) = v_eb^n(−) + [f_ib^n + g_b^n − (Ω_en^n + 2Ω_ie^n)v_eb^n(−)] τ_i  (5.54)', desc: 'Lưu ý quan trọng: Ω_ie^n có hệ số 2 (Coriolis), còn Ω_en^n có hệ số 1 (do xoay trục chiếu NED).' },
+          { title: '4. Cập nhật Vị trí (h → L → λ)', eq: 'h_b(+) → L_b(+) (dùng R_N+h) → λ_b(+) (dùng (R_E+h)cos L)  (5.56)', desc: 'Tính theo thứ tự nghiêm ngặt h → L → λ để dùng giá trị mới nhất. Bị kỳ dị tại L = ±90°.' }
+        ]
+      },
+      nedp: {
+        name: 'Hệ NED Độ chính xác cao (Mục 5.5, Fig. 5.8)',
+        steps: [
+          { title: '1. Biến đổi Lực riêng TRƯỚC!', eq: 'f_ib^n = [C_b^n(−)C̄_{b−}^b − ½(Ω_ie^n(−)+Ω_en^n(−))C_b^n(−)τ_i] f_ib^b  (5.86)', desc: 'Điểm thiên tài của Fig. 5.8: dùng C̄_{b−}^b (5.84) từ α_ib^b nên KHÔNG cần đợi C_b^n(+)!' },
+          { title: '2. Cập nhật Vận tốc v_eb^n', eq: 'v_eb^n(+) dùng trung bình Ω_en^n & v_eb^n (2 bước đệ quy, 5.5.3)', desc: 'Tính sơ bộ v′, cập nhật vị trí rồi hiệu chỉnh lại Coriolis & Transport Rate chính xác hơn.' },
+          { title: '3. Cập nhật Vị trí (h → L → λ)', eq: 'h_b(+) → L_b(+) → λ_b(+)  (5.56)', desc: 'Sau khi có v_eb^n(+), L_b(+), h_b(+), ta tính được Transport Rate cuối chu kỳ Ω_en^n(+)!' },
+          { title: '4. Cập nhật Tư thế CUỐI CÙNG!', eq: 'C_b^n(+) = [I − (Ω_ie^n(−) + ½Ω_en^n(−) + ½Ω_en^n(+))τ_i] C_b^n(−) C_{b+}^{b−}  (5.77)', desc: 'Nhờ dời Bước Tư thế xuống cuối cùng, ta dùng được trung bình ½(Ω_en^n(−)+Ω_en^n(+)) kết hợp Rodrigues chính xác!' }
+        ]
+      }
+    };
+
+    function renderArch() {
+      const data = archData[curArch];
+      const grid = document.getElementById('archFlowGrid');
+      grid.innerHTML = data.steps.map((st, idx) => `
+        <div onclick="selectArchStep(${idx})" class="step-node p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] ${idx === curArchStep ? 'step-active' : ''}">
+          <div class="font-bold">${st.title}</div>
+          <div class="text-[var(--muted-foreground)] font-mono mt-1">${st.eq}</div>
+        </div>
+      `).join('');
+      const s = data.steps[curArchStep];
+      document.getElementById('archBlockDetail').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-sm">${data.name} — ${s.title}</span>
+          <span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">Bước ${curArchStep + 1}/4</span>
+        </div>
+        <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)] font-mono">${s.eq}</div>
+        <div class="text-[var(--muted-foreground)]">${s.desc}</div>
+      `;
+    }
+    window.selectArchStep = idx => { curArchStep = idx; renderArch(); };
+    document.querySelectorAll('.arch-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        curArch = btn.dataset.arch; curArchStep = 0;
+        document.querySelectorAll('.arch-btn').forEach(b => {
+          const on = b.dataset.arch === curArch;
+          b.className = on
+            ? 'arch-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'arch-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)]';
+        });
+        renderArch();
+      });
+    });
+
+    function updateLeakDemo() {
+      const mrad = parseFloat(document.getElementById('sl_leak_th').value);
+      const t = parseFloat(document.getElementById('sl_leak_t').value);
+      document.getElementById('val_leak_th').textContent = `${mrad.toFixed(1)} mrad (${(mrad * 1e-3 * RAD).toFixed(2)}°)`;
+      document.getElementById('val_leak_t').textContent = `${t} s`;
+      const a = G0_STD * Math.sin(mrad * 1e-3);
+      const v = a * t;
+      const r = 0.5 * a * t * t;
+      document.getElementById('out_leak_a').textContent = a.toFixed(3) + ' m/s²';
+      document.getElementById('out_leak_v').textContent = v.toFixed(1) + ' m/s';
+      document.getElementById('out_leak_r').textContent = r >= 1000 ? (r/1000).toFixed(2) + ' km' : r.toFixed(0) + ' m';
+    }
+    document.getElementById('sl_leak_th').addEventListener('input', updateLeakDemo);
+    document.getElementById('sl_leak_t').addEventListener('input', updateLeakDemo);
+
+    // ==================== TAB 2: 5.6 ATTITUDE INITIALIZATION ====================
+    const camAlign = { yaw: -0.7, pitch: 0.4 };
+    attachDrag(document.getElementById('cvAlign3D'), camAlign, drawAlign);
+    document.getElementById('btnResetCamAlign').addEventListener('click', () => { camAlign.yaw = -0.7; camAlign.pitch = 0.4; drawAlign(); });
+
+    const alSliders = ['sl_al_phi','sl_al_th','sl_al_psi','sl_al_L','sl_al_ba','sl_al_bg'].map(id => document.getElementById(id));
+    window.setAlignGrade = g => {
+      if (g === 'ideal') { sl_al_ba.value = 0; sl_al_bg.value = 0; }
+      else if (g === 'aviation') { sl_al_ba.value = 0.1; sl_al_bg.value = 0.01; }
+      else if (g === 'tactical') { sl_al_ba.value = 1.0; sl_al_bg.value = 1.0; }
+      else if (g === 'mems') { sl_al_ba.value = 10.0; sl_al_bg.value = 10.0; }
+      drawAlign();
+    };
+
+    function drawAlign() {
+      const phiD = parseFloat(sl_al_phi.value), thD = parseFloat(sl_al_th.value), psiD = parseFloat(sl_al_psi.value), LD = parseFloat(sl_al_L.value);
+      const baMg = parseFloat(sl_al_ba.value), bgDhr = parseFloat(sl_al_bg.value);
+      document.getElementById('val_al_phi').textContent = phiD + '°';
+      document.getElementById('val_al_th').textContent = thD + '°';
+      document.getElementById('val_al_psi').textContent = psiD + '°';
+      document.getElementById('val_al_L').textContent = LD + '°';
+      document.getElementById('val_al_ba').textContent = baMg.toFixed(2) + ' mg';
+      document.getElementById('val_al_bg').textContent = bgDhr.toFixed(2) + ' °/h';
+
+      const phi = phiD * DEG, th = thD * DEG, psi = psiD * DEG, L = LD * DEG;
+      const Cbn = eulerToCbn(phi, th, psi);
+      const Cnb = matT(Cbn);
+      const gN = gravityNED(L, 0);
+      // True stationary specific force in NED is -gN = [0, 0, -gD]
+      const fTrueB = matVec(Cnb, [-gN[0], -gN[1], -gN[2]]);
+      const ba = baMg * 1e-3 * G0_STD;
+      const fMeas = [fTrueB[0] + ba, fTrueB[1] + ba, fTrueB[2]];
+
+      // True stationary angular rate in NED is omega_ie^n
+      const wieN = [OMEGA_IE * Math.cos(L), 0, -OMEGA_IE * Math.sin(L)];
+      const wTrueB = matVec(Cnb, wieN);
+      const bg = bgDhr * DHR_TO_RADS;
+      const wMeas = [wTrueB[0], wTrueB[1] + bg, wTrueB[2]];
+
+      // Step 1: Leveling Eq (5.101)
+      const thHat = Math.atan(fMeas[0] / Math.hypot(fMeas[1], fMeas[2]));
+      const phiHat = Math.atan2(-fMeas[1], -fMeas[2]);
+
+      // Step 2: Direct Gyrocompassing Eq (5.105)
+      const sinPsi = -wMeas[1] * Math.cos(phiHat) + wMeas[2] * Math.sin(phiHat);
+      const cosPsi = wMeas[0] * Math.cos(thHat) + wMeas[1] * Math.sin(phiHat) * Math.sin(thHat) + wMeas[2] * Math.cos(phiHat) * Math.sin(thHat);
+      const psiHat = Math.atan2(sinPsi, cosPsi);
+
+      let dPsi = (psiHat - psi) * RAD;
+      if (dPsi > 180) dPsi -= 360;
+      if (dPsi < -180) dPsi += 360;
+
+      document.getElementById('out_al_fmeas').textContent = fmtV(fMeas, 4);
+      document.getElementById('out_al_wmeas').textContent = fmtV(wMeas.map(x => x * RADS_TO_DHR), 3);
+      document.getElementById('out_al_rp').innerHTML =
+        `φ̂ = ${(phiHat*RAD).toFixed(3)}° (lệch ${((phiHat-phi)*1000).toFixed(2)} mrad) &nbsp;|&nbsp; θ̂ = ${(thHat*RAD).toFixed(3)}° (lệch ${((thHat-th)*1000).toFixed(2)} mrad)`;
+      document.getElementById('out_al_hdg').innerHTML =
+        `ψ̂ = ${(psiHat*RAD).toFixed(3)}° &nbsp;(Thật: ${psiD}°, lệch <span style="color:${Math.abs(dPsi)>1?'var(--chart-5)':'var(--chart-3)'}">${dPsi.toFixed(3)}° = ${(dPsi*DEG*1000).toFixed(1)} mrad</span>)`;
+
+      const warnEl = document.getElementById('out_al_warn');
+      if (bgDhr >= 5) {
+        warnEl.innerHTML = '<b style="color:var(--chart-5)">Cảnh báo (Mục 5.6.2):</b> Bias Gyro ≥ 5°/hr so với tốc độ quay Trái Đất (~15°/hr) quá lớn → <b>KHÔNG thể dùng Gyrocompassing!</b> Cần la bàn từ, GNSS 2 anten hoặc căn chỉnh động.';
+      } else if (Math.abs(LD) > 75) {
+        warnEl.innerHTML = '<b style="color:var(--chart-2)">Lưu ý vĩ độ cao:</b> Thành phần ω<sub>ie</sub>cos<i>L</i> nhỏ nên sai số Heading bị khuếch đại mạnh theo sec(<i>L</i>)!';
+      } else {
+        warnEl.textContent = 'Công thức phân tích sai số (5.106): δψ ≈ −(δf_y/g)tan(L) + (δω_y/ω_ie)sec(L).';
+      }
+
+      // 3D Canvas
+      const T = getThemeColors();
+      const { ctx, w, h } = setupCanvas(document.getElementById('cvAlign3D'));
+      ctx.clearRect(0, 0, w, h);
+      const cx = w * 0.5, cy = h * 0.54, R = Math.min(w, h) * 0.34;
+      const proj = makeProj(camAlign.yaw, camAlign.pitch);
+      const n2w = v => [v[0], -v[1], -v[2]];
+      const drawW = (p1, p2, col, lw = 2, lbl = '') => {
+        const [x1, y1] = proj(n2w(p1)), [x2, y2] = proj(n2w(p2));
+        drawArrow(ctx, cx + x1*R, cy + y1*R, cx + x2*R, cy + y2*R, col, lw, lbl);
+      };
+
+      // NED frame
+      drawW([0,0,0], [1.1,0,0], T.muted, 1.3, 'N');
+      drawW([0,0,0], [0,1.1,0], T.muted, 1.3, 'E');
+      drawW([0,0,0], [0,0,0.9], T.muted, 1.3, 'D');
+
+      // True body axes
+      const xb = [Cbn[0][0], Cbn[1][0], Cbn[2][0]];
+      const yb = [Cbn[0][1], Cbn[1][1], Cbn[2][1]];
+      const zb = [Cbn[0][2], Cbn[1][2], Cbn[2][2]];
+      drawW([0,0,0], xb.map(v => v*0.95), T.c5, 2.3, 'x_b (Thật)');
+      drawW([0,0,0], yb.map(v => v*0.75), T.c2, 1.8, 'y_b');
+      drawW([0,0,0], zb.map(v => v*0.75), T.c1, 1.8, 'z_b');
+
+      // Estimated x_b from (phiHat, thHat, psiHat)
+      const CbnHat = eulerToCbn(phiHat, thHat, psiHat);
+      const xbHat = [CbnHat[0][0], CbnHat[1][0], CbnHat[2][0]];
+      drawW([0,0,0], xbHat.map(v => v*0.95), T.fg, 1.6, 'x_b (Ước lượng)');
+
+      // Sensed specific force (-g, pointing UP in NED = [0,0,-1])
+      drawW([0,0,0], [0, 0, -0.95], T.c3, 2.4, 'f_ib = -g');
+      // Earth rotation vector normalized
+      drawW([0,0,0], [Math.cos(L)*0.95, 0, -Math.sin(L)*0.95], T.c4, 2.4, 'ω_ie');
+
+      // Chart: Heading Error vs Latitude (Eq. 5.106)
+      const c2 = setupCanvas(document.getElementById('cvGyroLatChart'));
+      const ctx2 = c2.ctx, w2 = c2.w, h2 = c2.h;
+      ctx2.clearRect(0, 0, w2, h2);
+      const pL = 50, pR = 14, pT = 14, pB = 24, pw = w2 - pL - pR, ph = h2 - pT - pB;
+
+      const errAt = deg => {
+        const lr = deg * DEG;
+        const eRad = Math.abs(-(ba / G0_STD) * Math.tan(lr) + (bg / OMEGA_IE) / Math.cos(lr));
+        return eRad * RAD; // degrees
+      };
+      const maxY = Math.max(0.5, Math.min(90, errAt(80) * 1.1));
+      const xOf = deg => pL + (deg / 85) * pw;
+      const yOf = val => pT + (1 - Math.min(val, maxY) / maxY) * ph;
+
+      ctx2.strokeStyle = T.border; ctx2.fillStyle = T.muted; ctx2.font = '12px monospace';
+      for (let i = 0; i <= 3; i++) {
+        const v = (maxY * i) / 3, y = yOf(v);
+        ctx2.beginPath(); ctx2.moveTo(pL, y); ctx2.lineTo(w2 - pR, y); ctx2.stroke();
+        ctx2.fillText(v.toFixed(1) + '°', 4, y + 4);
+      }
+      for (let d = 0; d <= 80; d += 20) {
+        const x = xOf(d);
+        ctx2.beginPath(); ctx2.moveTo(x, pT); ctx2.lineTo(x, h2 - pB); ctx2.stroke();
+        ctx2.fillText(d + '°', x - 8, h2 - 6);
+      }
+
+      ctx2.strokeStyle = T.c4; ctx2.lineWidth = 2.2;
+      ctx2.beginPath();
+      for (let d = 0; d <= 85; d += 1) {
+        const x = xOf(d), y = yOf(errAt(d));
+        if (d === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
+      }
+      ctx2.stroke();
+
+      const curX = xOf(Math.abs(LD));
+      ctx2.strokeStyle = T.c5; ctx2.setLineDash([3,3]);
+      ctx2.beginPath(); ctx2.moveTo(curX, pT); ctx2.lineTo(curX, h2 - pB); ctx2.stroke();
+      ctx2.setLineDash([]);
+    }
+    alSliders.forEach(el => el.addEventListener('input', drawAlign));
+
+    // ==================== SYNTHETIC IMU TRUTH GENERATOR FOR ECEF & NED ====================
+    // Generates physically consistent (w_ib^b, f_ib^b) for a given scenario at current state!
+    function genImuMeasurements(scen, L, lam, h, vN, Cbn) {
+      const Cnb = matT(Cbn);
+      const gN = gravityNED(L, h);
+      const wieN = [OMEGA_IE * Math.cos(L), 0, -OMEGA_IE * Math.sin(L)];
+      const RN = calcRN(L), RE = calcRE(L);
+      const wenN = [vN[1] / (RE + h), -vN[0] / (RN + h), -vN[1] * Math.tan(L) / (RE + h)];
+
+      let aN = [0, 0, 0]; // desired d(v_eb^n)/dt
+      let wNbB = [0, 0, 0]; // body rotation rate wrt NED
+      if (scen === 'static') {
+        aN = [0, 0, 0]; wNbB = [0, 0, 0];
+      } else if (scen === 'accel_n') {
+        aN = [2.0, 0, 0]; wNbB = [0, 0, 0];
+      } else if (scen === 'east_fast') {
+        aN = [0, 0, 0]; wNbB = [0, 0, 0];
+      } else if (scen === 'turn') {
+        // Coordinated turn: v = 100 m/s, yaw rate = 5 deg/s -> centripetal a = v * wz to the right
+        const wz = 5 * DEG;
+        wNbB = [0, 0, wz];
+        const vB = matVec(Cnb, vN);
+        const aB = [-wz * vB[1], wz * vB[0], 0];
+        aN = matVec(Cbn, aB);
+      } else if (scen === 'climb') {
+        aN = matVec(Cbn, [3.0, 0, 0]);
+        wNbB = [0, 0, 0];
+      }
+      // From Eq (5.53): f_ib^n = aN - gN + (Omega_en^n + 2*Omega_ie^n) vN
+      const corMat = matAdd(skew(wenN), skew(wieN), 2);
+      const fN = vecAdd(vecAdd(aN, gN, -1), matVec(corMat, vN), 1);
+      const fB = matVec(Cnb, fN);
+      // From Eq (5.40): w_ib^b = w_nb^b + C_n^b (w_ie^n + w_en^n)
+      const wB = vecAdd(wNbB, matVec(Cnb, vecAdd(wieN, wenN)), 1);
+      return { wB, fB };
+    }
+
+    // ==================== TAB 3: 5.3 ECEF INS SIMULATOR ====================
+    let ecefState = null, ecefPlayId = null;
+    function initEcefState() {
+      const scen = document.getElementById('sel_ecef_scen').value;
+      const L = 21.0285 * DEG, lam = 105.8542 * DEG, h = 100;
+      const rE = llaToEcef(L, lam, h);
+      const Cen = calcCen(L, lam), Cne = matT(Cen);
+      let vN = [0, 0, 0], Cbn = eulerToCbn(0, 0, 0);
+      if (scen === 'turn') { vN = [100, 0, 0]; }
+      else if (scen === 'climb') { vN = [60, 0, -15]; Cbn = eulerToCbn(0, 15 * DEG, 0); }
+      const vE = matVec(Cne, vN);
+      const Cbe = matMul(Cne, Cbn);
+      ecefState = {
+        t: 0, epoch: 0, subStep: 0,
+        Cbe, vE, rE,
+        prevCbe: Cbe, prevVE: vE, prevRE: rE,
+        fe: [0,0,0], ge: gravityECEF(rE), cor: [0,0,0], wB: [0,0,0], fB: [0,0,0],
+        trail: [[0, 0]], originLLA: [L, lam, h]
+      };
+      renderEcef();
+    }
+
+    function runEcefOneEpoch(targetSub = 4) {
+      const dt = parseFloat(document.getElementById('sl_ecef_dt').value);
+      const scen = document.getElementById('sel_ecef_scen').value;
+      const mode = document.getElementById('sel_ecef_mode').value;
+      const s = ecefState;
+
+      // Compute current LLA/NED solely to generate realistic truth IMU reading
+      const [L, lam, h] = ecefToLla(s.rE);
+      const Cen = calcCen(L, lam);
+      const vN = matVec(Cen, s.vE);
+      const Cbn = matMul(Cen, s.Cbe);
+      const { wB, fB } = genImuMeasurements(scen, L, lam, h, vN, Cbn);
+
+      const alpha = vecScale(wB, dt);
+      const Oie = skew([0, 0, OMEGA_IE]);
+
+      // Step 1: Attitude Update (5.27 or 5.75)
+      let CbeNew;
+      if (mode === 'prec') {
+        const Cbb = rodrigues(alpha);
+        CbeNew = matAdd(matMul(s.Cbe, Cbb), matMul(Oie, s.Cbe), -dt);
+      } else {
+        CbeNew = matAdd(matMul(s.Cbe, matAdd(eye3(), skew(alpha))), matMul(Oie, s.Cbe), -dt);
+      }
+
+      // Step 2: Specific Force Transform (5.28 or 5.85)
+      let CbeAvg;
+      if (mode === 'prec') {
+        CbeAvg = matAdd(matMul(s.Cbe, avgCbb(alpha)), matMul(Oie, s.Cbe), -0.5 * dt);
+      } else {
+        CbeAvg = matScale(matAdd(s.Cbe, CbeNew), 0.5);
+      }
+      const fe = matVec(CbeAvg, fB);
+
+      // Step 3: Velocity Update (5.36)
+      const ge = gravityECEF(s.rE);
+      const cor = vecScale(matVec(Oie, s.vE), -2);
+      const aE = vecAdd(vecAdd(fe, ge), cor);
+      const vENew = vecAdd(s.vE, aE, dt);
+
+      // Step 4: Position Update (5.38)
+      const rENew = vecAdd(s.rE, vecScale(vecAdd(s.vE, vENew), 0.5 * dt));
+
+      s.prevCbe = s.Cbe; s.prevVE = s.vE; s.prevRE = s.rE;
+      s.wB = wB; s.fB = fB; s.fe = fe; s.ge = ge; s.cor = cor;
+      s.Cbe = CbeNew; s.vE = vENew; s.rE = rENew;
+      s.t += dt; s.epoch += 1; s.subStep = targetSub;
+
+      // Record local North/East displacement from origin for clean 2D trail
+      const [L2, lam2] = ecefToLla(rENew);
+      const dN = (L2 - s.originLLA[0]) * calcRN(s.originLLA[0]);
+      const dE = (lam2 - s.originLLA[1]) * calcRE(s.originLLA[0]) * Math.cos(s.originLLA[0]);
+      s.trail.push([dE, dN]);
+      if (s.trail.length > 400) s.trail.shift();
+      renderEcef();
+    }
+
+    function renderEcef() {
+      const s = ecefState;
+      const dt = parseFloat(document.getElementById('sl_ecef_dt').value);
+      document.getElementById('val_ecef_dt').textContent = dt.toFixed(2) + ' s';
+      document.getElementById('out_ecef_time').textContent = `t = ${s.t.toFixed(2)} s (Epoch ${s.epoch})`;
+
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('ecef_card_' + i).classList.toggle('step-active', s.subStep === i);
+      }
+      const stepNotes = [
+        'Sẵn sàng! Bấm <b>Bước kế (1→4)</b> để đi qua từng phép tính hoặc <b>▶ Chạy tự động</b> để xem quỹ đạo.',
+        '<b>Bước 1 (Attitude Update):</b> Nhân C_b^e(−) với ma trận gia số góc C_{b+}^{b−} (từ Gyro) rồi trừ đi −Ω_ie^e C_b^e(−) τ_i (bù tự quay Trái Đất).',
+        '<b>Bước 2 (Specific Force Transform):</b> Dùng ma trận trung bình C̄_b^e chiếu lực riêng <b>f</b>_ib^b sang hệ ECEF → <b>f</b>_ib^e.',
+        '<b>Bước 3 (Velocity Update):</b> Cộng trọng lực <b>g</b>_b^e (đã chứa ly tâm!) và trừ Coriolis −2Ω_ie^e <b>v</b>_eb^e(−), rồi nhân τ_i cập nhật vận tốc.',
+        '<b>Bước 4 (Position Update):</b> Tích phân hình thang ½(<b>v</b>(−)+<b>v</b>(+))τ_i để nhận vị trí Cartesian <b>r</b>_eb^e(+) mới!'
+      ];
+      document.getElementById('out_ecef_explain').innerHTML = stepNotes[s.subStep];
+      document.getElementById('out_ecef_imu').textContent = `ω = ${fmtV(s.wB, 5)} | f = ${fmtV(s.fB, 3)}`;
+      document.getElementById('mat_ecef_Cbe').innerHTML = fmtMat(s.Cbe);
+      document.getElementById('out_ecef_orth').innerHTML = `||C<sup>T</sup>C − I||<br/><b>${orthError(s.Cbe).toExponential(2)}</b>`;
+      document.getElementById('out_ecef_fe').textContent = fmtV(s.fe, 3) + ' m/s²';
+      document.getElementById('out_ecef_ge').textContent = fmtV(s.ge, 3) + ' m/s²';
+      document.getElementById('out_ecef_cor').textContent = fmtV(s.cor, 5) + ' m/s²';
+      document.getElementById('out_ecef_ve').textContent = fmtV(s.vE, 3);
+      document.getElementById('out_ecef_re').textContent = fmtV(s.rE, 1);
+      const [L, lam, h] = ecefToLla(s.rE);
+      document.getElementById('out_ecef_lla').textContent = `L=${(L*RAD).toFixed(5)}°, λ=${(lam*RAD).toFixed(5)}°, h=${h.toFixed(1)} m`;
+
+      // Canvas: Left = Track (E-N meters), Right = Velocity & Gravity vector balance
+      const T = getThemeColors();
+      const { ctx, w, h: ch } = setupCanvas(document.getElementById('cvEcefSim'));
+      ctx.clearRect(0, 0, w, ch);
+      const mid = w * 0.54;
+      ctx.strokeStyle = T.border; ctx.beginPath(); ctx.moveTo(mid, 10); ctx.lineTo(mid, ch - 10); ctx.stroke();
+
+      // Track plot
+      const tcx = mid * 0.5, tcy = ch * 0.54;
+      let maxD = 20;
+      s.trail.forEach(p => { maxD = Math.max(maxD, Math.abs(p[0]), Math.abs(p[1])); });
+      const sc = Math.min(mid * 0.38, ch * 0.36) / maxD;
+      ctx.strokeStyle = T.border; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(16, tcy); ctx.lineTo(mid - 16, tcy); ctx.moveTo(tcx, 24); ctx.lineTo(tcx, ch - 16); ctx.stroke();
+      ctx.fillStyle = T.muted; ctx.font = '12px sans-serif';
+      ctx.fillText(`Quỹ đạo mặt đất (quy đổi từ r_eb^e, scale ±${maxD.toFixed(0)} m)`, 14, 18);
+      ctx.fillText('N', tcx + 5, 34); ctx.fillText('E', mid - 26, tcy - 5);
+
+      ctx.strokeStyle = T.c1; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      s.trail.forEach((p, idx) => {
+        const px = tcx + p[0]*sc, py = tcy - p[1]*sc;
+        if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      const last = s.trail[s.trail.length - 1];
+      ctx.fillStyle = T.c5;
+      ctx.beginPath(); ctx.arc(tcx + last[0]*sc, tcy - last[1]*sc, 5, 0, Math.PI*2); ctx.fill();
+
+      // Right side: Bar chart of magnitudes |f|, |g|, |Coriolis|, |v|
+      const rx = mid + 18, rw = w - rx - 16;
+      ctx.fillStyle = T.fg; ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('Độ lớn các thành phần trong ECEF:', rx, 22);
+      const bars = [
+        { lbl: '|f_ib^e| (Lực riêng)', val: vecNorm(s.fe), max: 15, col: T.c3, unit: 'm/s²' },
+        { lbl: '|g_b^e| (Trọng lực)', val: vecNorm(s.ge), max: 15, col: T.c1, unit: 'm/s²' },
+        { lbl: '|f + g| (Gia tốc thực)', val: vecNorm(vecAdd(s.fe, s.ge)), max: 10, col: T.c2, unit: 'm/s²' },
+        { lbl: '|2Ω_ie × v| (Coriolis)', val: vecNorm(s.cor), max: 0.05, col: T.c4, unit: 'm/s²' },
+        { lbl: '|v_eb^e| (Tốc độ)', val: vecNorm(s.vE), max: 150, col: T.c5, unit: 'm/s' }
+      ];
+      bars.forEach((b, i) => {
+        const y = 44 + i * 48;
+        ctx.fillStyle = T.muted; ctx.font = '12px sans-serif';
+        ctx.fillText(`${b.lbl}: ${b.val.toFixed(b.max < 1 ? 5 : 2)} ${b.unit}`, rx, y);
+        ctx.fillStyle = T.content; ctx.fillRect(rx, y + 6, rw, 14);
+        ctx.fillStyle = b.col; ctx.fillRect(rx, y + 6, rw * Math.min(1, b.val / b.max), 14);
+      });
+    }
+
+    document.getElementById('btnEcefStepSub').addEventListener('click', () => {
+      if (ecefState.subStep === 0 || ecefState.subStep === 4) { runEcefOneEpoch(1); }
+      else { ecefState.subStep += 1; renderEcef(); }
+    });
+    document.getElementById('btnEcefStepEpoch').addEventListener('click', () => runEcefOneEpoch(4));
+    document.getElementById('btnEcefReset').addEventListener('click', () => {
+      if (ecefPlayId) { clearInterval(ecefPlayId); ecefPlayId = null; document.getElementById('btnEcefPlay').textContent = '▶ Chạy tự động'; }
+      initEcefState();
+    });
+    document.getElementById('btnEcefPlay').addEventListener('click', () => {
+      const btn = document.getElementById('btnEcefPlay');
+      if (ecefPlayId) { clearInterval(ecefPlayId); ecefPlayId = null; btn.textContent = '▶ Chạy tự động'; }
+      else {
+        btn.textContent = '⏸ Tạm dừng';
+        ecefPlayId = setInterval(() => { if (activeTab === 't_ecef') runEcefOneEpoch(4); }, 60);
+      }
+    });
+    ['sel_ecef_scen','sel_ecef_mode','sl_ecef_dt'].forEach(id => document.getElementById(id).addEventListener('change', () => {
+      if (id !== 'sl_ecef_dt') initEcefState(); else renderEcef();
+    }));
+
+    // ==================== TAB 4: 5.4 NED INS SIMULATOR (+ CROSS-CHECK VS ECEF) ====================
+    let nedState = null, nedPlayId = null;
+    function initNedState() {
+      const scen = document.getElementById('sel_ned_scen').value;
+      const L = parseFloat(document.getElementById('sl_ned_L0').value) * DEG;
+      const lam = 105.8542 * DEG, h = 100;
+      let vN = [0, 0, 0], Cbn = eulerToCbn(0, 0, 0);
+      if (scen === 'east_fast') { vN = [0, 250, 0]; Cbn = eulerToCbn(0, 0, 90 * DEG); }
+      else if (scen === 'turn') { vN = [100, 0, 0]; }
+      else if (scen === 'climb') { vN = [60, 0, -15]; Cbn = eulerToCbn(0, 15 * DEG, 0); }
+
+      // Parallel ECEF shadow state to verify equivalence!
+      const rE = llaToEcef(L, lam, h), Cne = matT(calcCen(L, lam));
+      nedState = {
+        t: 0, epoch: 0, subStep: 0,
+        L, lam, h, vN, Cbn,
+        eShadow: { rE, vE: matVec(Cne, vN), Cbe: matMul(Cne, Cbn) },
+        wieN: [OMEGA_IE*Math.cos(L), 0, -OMEGA_IE*Math.sin(L)],
+        wenN: [vN[1]/(calcRE(L)+h), -vN[0]/(calcRN(L)+h), -vN[1]*Math.tan(L)/(calcRE(L)+h)],
+        fN: [0,0,0], gN: gravityNED(L, h), corN: [0,0,0],
+        trail: [[0,0]], L0: L, lam0: lam
+      };
+      renderNed();
+    }
+
+    function runNedOneEpoch(targetSub = 4) {
+      const dt = parseFloat(document.getElementById('sl_ned_dt').value);
+      const scen = document.getElementById('sel_ned_scen').value;
+      const s = nedState;
+      const { wB, fB } = genImuMeasurements(scen, s.L, s.lam, s.h, s.vN, s.Cbn);
+
+      const RN = calcRN(s.L), RE = calcRE(s.L);
+      const wieN = [OMEGA_IE * Math.cos(s.L), 0, -OMEGA_IE * Math.sin(s.L)];
+      const wenN = [s.vN[1] / (RE + s.h), -s.vN[0] / (RN + s.h), -s.vN[1] * Math.tan(s.L) / (RE + s.h)];
+      const Oie = skew(wieN), Oen = skew(wenN);
+      const alpha = vecScale(wB, dt);
+
+      // Step 1: Attitude Update (5.76)
+      const CbnNew = matAdd(matMul(s.Cbn, rodrigues(alpha)), matMul(matAdd(Oie, Oen), s.Cbn), -dt);
+
+      // Step 2: Specific Force Transform (5.86)
+      const CbnAvg = matAdd(matMul(s.Cbn, avgCbb(alpha)), matMul(matAdd(Oie, Oen), s.Cbn), -0.5 * dt);
+      const fN = matVec(CbnAvg, fB);
+
+      // Step 3: Velocity Update (5.54)
+      const gN = gravityNED(s.L, s.h);
+      const corN = vecScale(matVec(matAdd(Oen, Oie, 2), s.vN), -1);
+      const vNNew = vecAdd(s.vN, vecAdd(vecAdd(fN, gN), corN), dt);
+
+      // Step 4: Curvilinear Position Update h -> L -> lambda (5.56)
+      const hNew = s.h - 0.5 * dt * (s.vN[2] + vNNew[2]);
+      const LNew = s.L + 0.5 * dt * (s.vN[0] / (RN + s.h) + vNNew[0] / (RN + hNew));
+      const RENew = calcRE(LNew);
+      const lamNew = s.lam + 0.5 * dt * (s.vN[1] / ((RE + s.h) * Math.cos(s.L)) + vNNew[1] / ((RENew + hNew) * Math.cos(LNew)));
+
+      // Advance parallel ECEF shadow with the EXACT SAME (wB, fB)
+      const sh = s.eShadow;
+      const OieE = skew([0, 0, OMEGA_IE]);
+      const CbeNew = matAdd(matMul(sh.Cbe, rodrigues(alpha)), matMul(OieE, sh.Cbe), -dt);
+      const feSh = matVec(matAdd(matMul(sh.Cbe, avgCbb(alpha)), matMul(OieE, sh.Cbe), -0.5 * dt), fB);
+      const vENew = vecAdd(sh.vE, vecAdd(vecAdd(feSh, gravityECEF(sh.rE)), vecScale(matVec(OieE, sh.vE), -2)), dt);
+      const rENew = vecAdd(sh.rE, vecScale(vecAdd(sh.vE, vENew), 0.5 * dt));
+      s.eShadow = { rE: rENew, vE: vENew, Cbe: CbeNew };
+
+      s.Cbn = CbnNew; s.vN = vNNew; s.h = hNew; s.L = LNew; s.lam = lamNew;
+      s.wieN = wieN; s.wenN = wenN; s.fN = fN; s.gN = gN; s.corN = corN;
+      s.t += dt; s.epoch += 1; s.subStep = targetSub;
+
+      const dN = (LNew - s.L0) * calcRN(s.L0);
+      const dE = (lamNew - s.lam0) * calcRE(s.L0) * Math.cos(s.L0);
+      s.trail.push([dE, dN]);
+      if (s.trail.length > 400) s.trail.shift();
+      renderNed();
+    }
+
+    function renderNed() {
+      const s = nedState;
+      document.getElementById('val_ned_L0').textContent = document.getElementById('sl_ned_L0').value + '°';
+      document.getElementById('val_ned_dt').textContent = parseFloat(document.getElementById('sl_ned_dt').value).toFixed(2) + ' s';
+      document.getElementById('out_ned_time').textContent = `t = ${s.t.toFixed(2)} s (Epoch ${s.epoch})`;
+
+      for (let i = 1; i <= 4; i++) document.getElementById('ned_card_' + i).classList.toggle('step-active', s.subStep === i);
+      const notes = [
+        'Sẵn sàng! Thử kịch bản <b>Bay nhanh hướng Đông (250 m/s)</b> và kéo vĩ độ L₀ lên 80° để thấy Transport Rate ω_en^n thay đổi mạnh!',
+        '<b>Bước 1 (Attitude 5.46/5.76):</b> Trừ cả Ω_ie^n (tự quay) lẫn Ω_en^n (Transport Rate) khỏi phép quay Gyro.',
+        '<b>Bước 2 (Force 5.47/5.86):</b> Chiếu lực riêng từ thân xe sang 3 trục Bắc–Đông–Xuống.',
+        '<b>Bước 3 (Velocity 5.54):</b> Cộng trọng lực Somigliana <b>g</b>_b^n và trừ −(Ω_en^n + 2Ω_ie^n)<b>v</b>_eb^n.',
+        '<b>Bước 4 (Position 5.56):</b> Cập nhật tuần tự <b>h(+) → L(+) → λ(+)</b> bằng bán kính cong R_N và R_E.'
+      ];
+      document.getElementById('out_ned_explain').innerHTML = notes[s.subStep];
+      document.getElementById('out_ned_wie').textContent = fmtV(s.wieN.map(x => x * 1e5), 3) + ' ×10⁻⁵ rad/s';
+      document.getElementById('out_ned_wen').textContent = fmtV(s.wenN.map(x => x * 1e5), 3) + ' ×10⁻⁵ rad/s';
+      const rpy = cbnToEuler(s.Cbn).map(x => x * RAD);
+      document.getElementById('out_ned_rpy').textContent = `φ=${rpy[0].toFixed(2)}°, θ=${rpy[1].toFixed(2)}°, ψ=${rpy[2].toFixed(2)}°`;
+      document.getElementById('out_ned_fn').textContent = fmtV(s.fN, 3) + ' m/s²';
+      document.getElementById('out_ned_gn').textContent = fmtV(s.gN, 3) + ' m/s²';
+      document.getElementById('out_ned_cor').textContent = fmtV(s.corN, 4) + ' m/s²';
+      document.getElementById('out_ned_vn').textContent = fmtV(s.vN, 3) + ' m/s';
+      document.getElementById('out_ned_lla').textContent = `L=${(s.L*RAD).toFixed(5)}°, λ=${(s.lam*RAD).toFixed(5)}°, h=${s.h.toFixed(2)} m`;
+
+      const rNedAsEcef = llaToEcef(s.L, s.lam, s.h);
+      const posDiff = vecNorm(vecAdd(rNedAsEcef, s.eShadow.rE, -1));
+      document.getElementById('out_ned_diff').textContent = `Lệch vị trí |r_NED − r_ECEF| = ${posDiff.toFixed(4)} m (tương đương vật lý!)`;
+
+      // Canvas: Left = Track, Right = Earth Curvature Transport Rate visual
+      const T = getThemeColors();
+      const { ctx, w, h: ch } = setupCanvas(document.getElementById('cvNedSim'));
+      ctx.clearRect(0, 0, w, ch);
+      const mid = w * 0.54;
+      ctx.strokeStyle = T.border; ctx.beginPath(); ctx.moveTo(mid, 10); ctx.lineTo(mid, ch - 10); ctx.stroke();
+
+      const tcx = mid * 0.5, tcy = ch * 0.54;
+      let maxD = 20;
+      s.trail.forEach(p => { maxD = Math.max(maxD, Math.abs(p[0]), Math.abs(p[1])); });
+      const sc = Math.min(mid * 0.38, ch * 0.36) / maxD;
+      ctx.strokeStyle = T.border; ctx.beginPath(); ctx.moveTo(16, tcy); ctx.lineTo(mid - 16, tcy); ctx.moveTo(tcx, 24); ctx.lineTo(tcx, ch - 16); ctx.stroke();
+      ctx.fillStyle = T.muted; ctx.font = '12px sans-serif';
+      ctx.fillText(`Quỹ đạo NED (scale ±${maxD.toFixed(0)} m)`, 14, 18);
+      ctx.fillText('N', tcx + 5, 34); ctx.fillText('E', mid - 26, tcy - 5);
+
+      ctx.strokeStyle = T.c3; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      s.trail.forEach((p, i) => {
+        const px = tcx + p[0]*sc, py = tcy - p[1]*sc;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      const last = s.trail[s.trail.length - 1];
+      ctx.fillStyle = T.c5; ctx.beginPath(); ctx.arc(tcx + last[0]*sc, tcy - last[1]*sc, 5, 0, Math.PI*2); ctx.fill();
+
+      // Right: Transport rate vs Earth rate comparison bars
+      const rx = mid + 18, rw = w - rx - 16;
+      ctx.fillStyle = T.fg; ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('So sánh ω_ie^n vs Transport Rate ω_en^n:', rx, 22);
+      const maxW = Math.max(10, Math.abs(s.wenN[2]*1e5) * 1.15);
+      const wBars = [
+        { lbl: 'ω_ie,N (Tự quay Bắc)', val: Math.abs(s.wieN[0]*1e5), col: T.c1 },
+        { lbl: '|ω_ie,D| (Tự quay Đứng)', val: Math.abs(s.wieN[2]*1e5), col: T.c1 },
+        { lbl: '|ω_en,N| (v_E / R_E)', val: Math.abs(s.wenN[0]*1e5), col: T.c2 },
+        { lbl: '|ω_en,E| (-v_N / R_N)', val: Math.abs(s.wenN[1]*1e5), col: T.c2 },
+        { lbl: '|ω_en,D| (-v_E tanL/R_E)', val: Math.abs(s.wenN[2]*1e5), col: T.c5 }
+      ];
+      wBars.forEach((b, i) => {
+        const y = 44 + i * 48;
+        ctx.fillStyle = T.muted; ctx.font = '12px sans-serif';
+        ctx.fillText(`${b.lbl}: ${b.val.toFixed(2)} ×10⁻⁵ rad/s`, rx, y);
+        ctx.fillStyle = T.content; ctx.fillRect(rx, y + 6, rw, 14);
+        ctx.fillStyle = b.col; ctx.fillRect(rx, y + 6, rw * Math.min(1, b.val / maxW), 14);
+      });
+    }
+
+    document.getElementById('btnNedStepSub').addEventListener('click', () => {
+      if (nedState.subStep === 0 || nedState.subStep === 4) runNedOneEpoch(1);
+      else { nedState.subStep += 1; renderNed(); }
+    });
+    document.getElementById('btnNedStepEpoch').addEventListener('click', () => runNedOneEpoch(4));
+    document.getElementById('btnNedReset').addEventListener('click', () => {
+      if (nedPlayId) { clearInterval(nedPlayId); nedPlayId = null; document.getElementById('btnNedPlay').textContent = '▶ Chạy tự động'; }
+      initNedState();
+    });
+    document.getElementById('btnNedPlay').addEventListener('click', () => {
+      const btn = document.getElementById('btnNedPlay');
+      if (nedPlayId) { clearInterval(nedPlayId); nedPlayId = null; btn.textContent = '▶ Chạy tự động'; }
+      else {
+        btn.textContent = '⏸ Tạm dừng';
+        nedPlayId = setInterval(() => { if (activeTab === 't_ned') runNedOneEpoch(4); }, 60);
+      }
+    });
+    ['sel_ned_scen','sl_ned_L0','sl_ned_dt'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+      if (id !== 'sl_ned_dt') initNedState(); else renderNed();
+    }));
+
+    // ==================== TAB 5: 5.5 RODRIGUES & CONING ====================
+    function drawOptTab() {
+      const wDps = parseFloat(document.getElementById('sl_opt_w').value);
+      const fs = parseFloat(document.getElementById('sl_opt_fs').value);
+      document.getElementById('val_opt_w').textContent = wDps + ' °/s';
+      document.getElementById('val_opt_fs').textContent = fs + ' Hz';
+
+      const dt = 1 / fs;
+      const aStep = (wDps * DEG) * dt;
+      const alpha = [0, 0, aStep];
+      const S = skew(alpha), S2 = matMul(S, S), S3 = matMul(S2, S);
+
+      // Run 1 second (fs steps) with Order 1, Order 2, Order 3, and Rodrigues
+      const stepMat1 = matAdd(eye3(), S);
+      const stepMat2 = matAdd(stepMat1, S2, 0.5);
+      const stepMat3 = matAdd(stepMat2, S3, 1/6);
+      const stepMatR = rodrigues(alpha);
+
+      let C1 = eye3(), C2 = eye3(), C3 = eye3(), CR = eye3();
+      const err1 = [], err2 = [], err3 = [], errR = [];
+      for (let k = 0; k < fs; k++) {
+        C1 = matMul(C1, stepMat1); C2 = matMul(C2, stepMat2);
+        C3 = matMul(C3, stepMat3); CR = matMul(CR, stepMatR);
+        err1.push(orthError(C1)); err2.push(orthError(C2));
+        err3.push(orthError(C3)); errR.push(orthError(CR));
+      }
+      // Angle drift after 1s vs true angle wDps*DEG
+      const angErr = C => Math.abs(Math.atan2(C[1][0], C[0][0]) - Math.atan2(CR[1][0], CR[0][0])) * RADS_TO_DHR;
+      document.getElementById('out_opt_table').innerHTML = `
+        <div>Bước góc |<b>α</b>| = <b>${aStep.toFixed(4)} rad</b> (${(aStep*RAD).toFixed(2)}°/bước)</div>
+        <div>• Bậc 1 (I + [α∧]): ||C<sup>T</sup>C−I|| sau 1s = <b style="color:var(--chart-5)">${err1[err1.length-1].toExponential(2)}</b> | Trôi góc ≈ <b>${angErr(C1).toFixed(0)} °/hr</b></div>
+        <div>• Bậc 2 (+ ½[α∧]²): ||C<sup>T</sup>C−I|| sau 1s = <b style="color:var(--chart-2)">${err2[err2.length-1].toExponential(2)}</b> | Trôi góc ≈ <b>${angErr(C2).toFixed(0)} °/hr</b></div>
+        <div>• Bậc 3 (+ ⅙[α∧]³): ||C<sup>T</sup>C−I|| sau 1s = <b style="color:var(--chart-1)">${err3[err3.length-1].toExponential(2)}</b> | Trôi góc ≈ <b>${angErr(C3).toFixed(2)} °/hr</b></div>
+        <div>• Rodrigues (5.73): ||C<sup>T</sup>C−I|| sau 1s = <b style="color:var(--chart-3)">${errR[errR.length-1].toExponential(2)}</b> | Trôi góc = <b>0.00 °/hr (Chính xác!)</b></div>
+      `;
+
+      // Plot orthogonality error growth over 1s (log scale)
+      const T = getThemeColors();
+      const { ctx, w, h } = setupCanvas(document.getElementById('cvRodrigues'));
+      ctx.clearRect(0, 0, w, h);
+      const pL = 56, pR = 14, pT = 18, pB = 26, pw = w - pL - pR, ph = h - pT - pB;
+      const minLog = -12, maxLog = 0;
+      const yOf = v => {
+        const lg = Math.max(minLog, Math.min(maxLog, Math.log10(Math.max(1e-16, v))));
+        return pT + ((maxLog - lg) / (maxLog - minLog)) * ph;
+      };
+      ctx.strokeStyle = T.border; ctx.fillStyle = T.muted; ctx.font = '12px monospace';
+      for (let e = 0; e >= -12; e -= 3) {
+        const y = pT + ((maxLog - e) / (maxLog - minLog)) * ph;
+        ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(w - pR, y); ctx.stroke();
+        ctx.fillText(`1e${e}`, 6, y + 4);
+      }
+      ctx.fillText('Sai số trực giao ||CᵀC - I|| trong 1 giây (thang Log)', pL, 12);
+
+      const drawSeries = (arr, col, lbl, ly) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 2;
+        ctx.beginPath();
+        arr.forEach((v, i) => {
+          const x = pL + ((i + 1) / arr.length) * pw, y = yOf(v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.fillStyle = col; ctx.font = 'bold 12px sans-serif'; ctx.fillText(lbl, pL + 8 + ly * 75, h - 6);
+      };
+      drawSeries(err1, T.c5, 'Bậc 1', 0);
+      drawSeries(err2, T.c2, 'Bậc 2', 1);
+      drawSeries(err3, T.c1, 'Bậc 3', 2);
+      drawSeries(errR, T.c3, 'Rodrigues', 3);
+    }
+    ['sl_opt_w','sl_opt_fs'].forEach(id => document.getElementById(id).addEventListener('input', drawOptTab));
+
+    // Coning animation
+    let conePlay = true, conePhase = 0;
+    document.getElementById('btnPlayCone').addEventListener('click', () => {
+      conePlay = !conePlay;
+      document.getElementById('btnPlayCone').textContent = conePlay ? '⏸ Tạm dừng' : '▶ Chạy tiếp';
+    });
+    function stepConing() {
+      if (activeTab === 't_opt') {
+        if (conePlay) conePhase += 0.06;
+        const ampD = parseFloat(document.getElementById('sl_cone_amp').value);
+        const fv = parseFloat(document.getElementById('sl_cone_freq').value);
+        document.getElementById('val_cone_amp').textContent = ampD + '°';
+        document.getElementById('val_cone_freq').textContent = fv + ' Hz';
+
+        // Theoretical coning angular rate about z: omega_z_coning = (1 - cos(theta_c)) * 2*pi*fv ≈ 0.5 * theta_c^2 * 2*pi*fv
+        const thC = ampD * DEG;
+        const driftRads = (1 - Math.cos(thC)) * 2 * Math.PI * fv;
+        document.getElementById('out_cone_drift').textContent =
+          `Tốc độ trôi Coning quanh trục Z nếu không bù: ${(driftRads * RAD).toFixed(2)} °/s  (≈ ${(driftRads * RADS_TO_DHR).toFixed(0)} °/hr!)`;
+
+        const T = getThemeColors();
+        const { ctx, w, h } = setupCanvas(document.getElementById('cvConing'));
+        ctx.clearRect(0, 0, w, h);
+        const cx = w * 0.5, cy = h * 0.78, L = h * 0.58;
+        const rx = Math.sin(thC) * L * 1.15, ry = rx * 0.35;
+        const topY = cy - Math.cos(thC) * L;
+
+        // Cone base ellipse
+        ctx.strokeStyle = T.border; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+        // Cone edges
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy); ctx.lineTo(cx - rx, topY);
+        ctx.moveTo(cx, cy); ctx.lineTo(cx + rx, topY);
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Center z axis
+        drawArrow(ctx, cx, cy, cx, topY - 26, T.muted, 1.4, 'Trục Z (trôi góc!)', 6, 4);
+
+        // Moving body z-axis tracing the cone
+        const px = cx + rx * Math.cos(conePhase);
+        const py = topY + ry * Math.sin(conePhase);
+        drawArrow(ctx, cx, cy, px, py, T.c5, 2.8, 'z_b(t)', 6, -4);
+        ctx.fillStyle = T.c2; ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      requestAnimationFrame(stepConing);
+    }
+    requestAnimationFrame(stepConing);
+
+    // ==================== TAB 6: 5.7 INS ERROR PROPAGATION ====================
+    const errSliders = ['sl_e_v0','sl_e_psi0','sl_e_ba','sl_e_bg','sl_e_h0'].map(id => document.getElementById(id));
+    window.setErrPreset = p => {
+      if (p === 'tactical') { sl_e_v0.value = 0.10; sl_e_psi0.value = 1.0; sl_e_ba.value = 1.0; sl_e_bg.value = 10.0; sl_e_h0.value = 10; }
+      else if (p === 'cal_tact') { sl_e_v0.value = 0.10; sl_e_psi0.value = 0.3; sl_e_ba.value = 0.3; sl_e_bg.value = 1.0; sl_e_h0.value = 10; }
+      else if (p === 'aviation') { sl_e_v0.value = 0.01; sl_e_psi0.value = 0.1; sl_e_ba.value = 0.1; sl_e_bg.value = 0.01; sl_e_h0.value = 10; }
+      else if (p === 'book518') { sl_e_v0.value = 0.10; sl_e_psi0.value = 1.0; sl_e_ba.value = 1.0; sl_e_bg.value = 2.06; sl_e_h0.value = 10; }
+      drawErrTab();
+    };
+
+    function drawMultiChart(cvId, tMax, tUnit, seriesList, yUnit) {
+      const T = getThemeColors();
+      const { ctx, w, h } = setupCanvas(document.getElementById(cvId));
+      ctx.clearRect(0, 0, w, h);
+      const pL = 56, pR = 14, pT = 14, pB = 26, pw = w - pL - pR, ph = h - pT - pB;
+
+      let maxY = 1e-6;
+      seriesList.forEach(s => s.pts.forEach(v => { if (Math.abs(v) > maxY) maxY = Math.abs(v); }));
+      maxY *= 1.1;
+
+      const xOf = t => pL + (t / tMax) * pw;
+      const yOf = v => pT + (1 - Math.abs(v) / maxY) * ph;
+
+      ctx.strokeStyle = T.border; ctx.fillStyle = T.muted; ctx.font = '12px monospace';
+      for (let i = 0; i <= 3; i++) {
+        const v = (maxY * i) / 3, y = yOf(v);
+        ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(w - pR, y); ctx.stroke();
+        ctx.fillText(v >= 100 ? v.toFixed(0) : v.toFixed(1), 4, y + 4);
+      }
+      for (let i = 0; i <= 4; i++) {
+        const t = (tMax * i) / 4, x = xOf(t);
+        ctx.beginPath(); ctx.moveTo(x, pT); ctx.lineTo(x, h - pB); ctx.stroke();
+        ctx.fillText(`${t.toFixed(0)}${tUnit}`, x - 12, h - 6);
+      }
+      ctx.fillText(yUnit, pL + 4, pT + 12);
+
+      seriesList.forEach(s => {
+        ctx.strokeStyle = s.col; ctx.lineWidth = s.lw || 2;
+        ctx.beginPath();
+        s.pts.forEach((v, i) => {
+          const x = xOf((i / (s.pts.length - 1)) * tMax), y = yOf(v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      });
+    }
+
+    function drawErrTab() {
+      const v0 = parseFloat(sl_e_v0.value);
+      const psi0 = parseFloat(sl_e_psi0.value) * 1e-3; // rad
+      const ba = parseFloat(sl_e_ba.value) * 0.01; // ~mg to m/s^2 (Groves Table 5.2: 1 mg = 0.01 m/s^2)
+      const bgDhr = parseFloat(sl_e_bg.value);
+      const bg = bgDhr * DHR_TO_RADS;
+      const h0 = parseFloat(sl_e_h0.value);
+
+      document.getElementById('val_e_v0').textContent = v0.toFixed(2);
+      document.getElementById('val_e_psi0').textContent = (psi0 * 1000).toFixed(2);
+      document.getElementById('val_e_ba').textContent = parseFloat(sl_e_ba.value).toFixed(2);
+      document.getElementById('val_e_bg').textContent = bgDhr.toFixed(2);
+      document.getElementById('val_e_h0').textContent = h0;
+
+      const T = getThemeColors();
+      const N = 120;
+      const ws = Math.sqrt(G0_STD / R0); // Schuler rad/s
+      const wv = Math.sqrt(2 * G0_STD / R0); // Vertical instability rad/s
+
+      // 1. Short-term (0..300 s): Eq (5.112)-(5.117)
+      const sV = [], sA = [], sP = [], sG = [];
+      for (let i = 0; i <= N; i++) {
+        const t = (300 * i) / N;
+        sV.push(v0 * t);
+        sA.push(0.5 * ba * t * t);
+        sP.push(0.5 * psi0 * G0_STD * t * t);
+        sG.push((1 / 6) * bg * G0_STD * t * t * t);
+      }
+      drawMultiChart('cvErrShort', 300, 's', [
+        { pts: sV, col: T.c3 }, { pts: sA, col: T.c1 }, { pts: sP, col: T.c2 }, { pts: sG, col: T.c5, lw: 2.6 }
+      ], 'm');
+      document.getElementById('out_err_short').textContent =
+        `Tại t=300s: δv₀→${sV[N].toFixed(0)}m | b_a→${sA[N].toFixed(0)}m | δψ₀→${sP[N].toFixed(0)}m | b_g→${sG[N].toFixed(0)}m`;
+
+      // 2. Vertical channel (0..30 min = 1800 s): Eq (5.123)
+      const vH = [], vV = [];
+      for (let i = 0; i <= N; i++) {
+        const t = (1800 * i) / N;
+        vH.push(h0 * Math.cosh(wv * t));
+        vV.push((v0 / wv) * Math.sinh(wv * t));
+      }
+      drawMultiChart('cvErrVert', 30, 'm', [
+        { pts: vH, col: T.c1 }, { pts: vV, col: T.c5, lw: 2.5 }
+      ], 'm');
+      document.getElementById('out_err_vert').textContent =
+        `Tại t=30 phút: δh₀→${vH[N].toFixed(0)}m (tăng ${(vH[N]/Math.max(1e-6,h0)).toFixed(1)}×) | δv₀→${vV[N].toFixed(0)}m`;
+
+      // 3. Schuler (0..4 hours = 14400 s): Table 5.3 (in km)
+      const scV = [], scA = [], scP = [], scG = [];
+      for (let i = 0; i <= N; i++) {
+        const t = (14400 * i) / N;
+        scV.push(Math.abs(Math.sin(ws * t) / ws * v0) / 1000);
+        scA.push(Math.abs(((1 - Math.cos(ws * t)) / (ws * ws)) * ba) / 1000);
+        scP.push(Math.abs((1 - Math.cos(ws * t)) * R0 * psi0) / 1000);
+        scG.push(Math.abs((t - Math.sin(ws * t) / ws) * R0 * bg) / 1000);
+      }
+      drawMultiChart('cvErrSchuler', 240, 'm', [
+        { pts: scV, col: T.c3 }, { pts: scA, col: T.c1 }, { pts: scP, col: T.c2 }, { pts: scG, col: T.c5, lw: 2.6 }
+      ], 'km');
+      document.getElementById('out_err_schuler').textContent =
+        `Chu kỳ Schuler τ_s ≈ ${(2*Math.PI/ws/60).toFixed(2)} phút | Sau 4 giờ: Max(b_a)=${(2*ba/(ws*ws)/1000).toFixed(1)} km (chặn), Max(δψ₀)=${(2*R0*psi0/1000).toFixed(1)} km (chặn), b_g=${scG[N].toFixed(1)} km (TĂNG MÃI!)`;
+    }
+    errSliders.forEach(el => el.addEventListener('input', drawErrTab));
+
+    // ==================== GLOBAL REDRAW & RESET ====================
+    function redrawActive() {
+      if (activeTab === 't_arch') { renderArch(); updateLeakDemo(); }
+      else if (activeTab === 't_align') drawAlign();
+      else if (activeTab === 't_ecef') renderEcef();
+      else if (activeTab === 't_ned') renderNed();
+      else if (activeTab === 't_opt') drawOptTab();
+      else if (activeTab === 't_err') drawErrTab();
+    }
+
+    document.getElementById('btnResetAll').addEventListener('click', () => {
+      document.getElementById('sl_leak_th').value = 10; document.getElementById('sl_leak_t').value = 100;
+      sl_al_phi.value = 10; sl_al_th.value = -8; sl_al_psi.value = 35; sl_al_L.value = 21; sl_al_ba.value = 0.1; sl_al_bg.value = 0.01;
+      document.getElementById('sl_ecef_dt').value = 0.10; initEcefState();
+      document.getElementById('sl_ned_L0').value = 21; document.getElementById('sl_ned_dt').value = 0.10; initNedState();
+      document.getElementById('sl_opt_w').value = 180; document.getElementById('sl_opt_fs').value = 50;
+      document.getElementById('sl_cone_amp').value = 15; document.getElementById('sl_cone_freq').value = 10;
+      setErrPreset('book518');
+      redrawActive();
+    });
+
+    window.addEventListener('resize', redrawActive);
+    window.addEventListener('themechange', redrawActive);
+
+    if (localStorage.getItem('ins_theme') === 'light') {
+      document.documentElement.classList.add('light');
+    }
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      const isLight = document.documentElement.classList.toggle('light');
+      localStorage.setItem('ins_theme', isLight ? 'light' : 'dark');
+      window.dispatchEvent(new Event('themechange'));
+    });
+
+    // Initial boot
+    renderArch();
+    updateLeakDemo();
+    initEcefState();
+    initNedState();
+  </script>
+</body>
+</html>

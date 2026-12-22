@@ -1,0 +1,9 @@
+{
+  "name": "INS/GNSS Interactive Lab (Groves)",
+  "short_name": "INS/GNSS Lab",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "description": "Mô phỏng tương tác Hệ thống Định vị Dẫn đường theo giáo trình Paul D. Groves (2nd Ed.)"
+}

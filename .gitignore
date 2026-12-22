@@ -1,0 +1,6 @@
+# Không đẩy file giáo trình PDF bản quyền / dung lượng lớn lên GitHub
+*.pdf
+
+# File tạm hệ thống
+.DS_Store
+Thumbs.db

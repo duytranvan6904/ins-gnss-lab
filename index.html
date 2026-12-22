@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="INS/GNSS Lab" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Sổ tay Mô phỏng INS / GNSS — Paul D. Groves</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #151f32;
+      --content: #0f172a;
+      --border: #273449;
+      --fg: #e2e8f0;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --accent-1: #38bdf8;
+      --accent-2: #10b981;
+      --accent-3: #a855f7;
+    }
+    html.light {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --content: #f1f5f9;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --accent-1: #0284c7;
+      --accent-2: #059669;
+      --accent-3: #7c3aed;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary);
+      color: var(--primary-fg);
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .btn-theme {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 680px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ch-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--content);
+      border: 1px solid var(--border);
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .topics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .pill {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .cta {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .ref-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .ref-card h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--fg);
+    }
+    .ref-card a {
+      color: var(--primary);
+      word-break: break-all;
+    }
+    .tip {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <span class="badge">Groves 2nd Ed. • Interactive Study Lab</span>
+        <h1>Sổ tay Mô phỏng Định vị Dẫn đường (INS / GNSS)</h1>
+        <p class="sub">Trực quan hóa công thức &amp; giải thuật từ cuốn <i>Principles of GNSS, Inertial, and Multisensor Integrated Navigation Systems</i>.</p>
+      </div>
+      <button id="btnTheme" class="btn-theme">☀/🌙 Giao diện</button>
+    </header>
+
+    <main class="grid">
+      <a class="card" href="./sim_groves_2_4_2_5.html">
+        <div class="card-top">
+          <span class="ch-tag" style="color:var(--accent-1)">CHƯƠNG 2 • 8 TAB</span>
+          <span style="font-size:12px;color:var(--muted)">Mục 2.1 – 2.5.5</span>
+        </div>
+        <h2>Hệ quy chiếu, Tư thế, Động học &amp; Mô hình Trái Đất</h2>
+        <p>Nền tảng toán học bắt buộc trước khi đọc INS/GNSS: biến đổi 3D, Euler/DCM/Quaternion, Coriolis, Ellipsoid WGS84, Geoid, trọng lực và cánh tay đòn.</p>
+        <div class="topics">
+          <span class="pill">ECI / ECEF / NED</span>
+          <span class="pill">Euler / Quat</span>
+          <span class="pill">Coriolis</span>
+          <span class="pill">WGS84 &amp; Geoid</span>
+          <span class="pill">Lever Arm</span>
+        </div>
+        <div class="cta">Mở mô phỏng Chương 2 →</div>
+      </a>
+
+      <a class="card" href="./sim_groves_ch5_ins.html">
+        <div class="card-top">
+          <span class="ch-tag" style="color:var(--accent-2)">CHƯƠNG 5 • 6 TAB</span>
+          <span style="font-size:12px;color:var(--muted)">Mục 5.1 – 5.7</span>
+        </div>
+        <h2>Dẫn đường Quán tính Strapdown INS</h2>
+        <p>Khởi tạo tư thế (Leveling &amp; Gyrocompassing), chạy từng bước giải thuật INS trong hệ ECEF &amp; NED, Rodrigues/Coning và lan truyền sai số Schuler.</p>
+        <div class="topics">
+          <span class="pill">Leveling &amp; Gyrocompass</span>
+          <span class="pill">INS ECEF (5.3)</span>
+          <span class="pill">INS NED (5.4)</span>
+          <span class="pill">Rodrigues &amp; Coning</span>
+          <span class="pill">Schuler 84.4m</span>
+        </div>
+        <div class="cta">Mở mô phỏng Chương 5 →</div>
+      </a>
+    </main>
+
+    <section class="ref-card">
+      <h3>Nguồn tham khảo &amp; Mã nguồn MATLAB mẫu</h3>
+      <div>
+        • <b>Giáo trình:</b> Paul D. Groves, <i>Principles of GNSS, Inertial, and Multisensor Integrated Navigation Systems</i> (2nd Edition).<br />
+        • <b>Mã nguồn MATLAB (.m) của tác giả:</b>
+        <a href="https://github.com/zbai/MATLAB-Groves/tree/master/MATLAB" target="_blank" rel="noopener noreferrer">https://github.com/zbai/MATLAB-Groves/tree/master/MATLAB</a>
+      </div>
+    </section>
+
+    <div class="tip">
+      Mẹo dùng trên điện thoại: Bấm nút Chia sẻ / Menu trình duyệt → chọn <b>"Thêm vào màn hình chính" (Add to Home Screen)</b> để mở như một ứng dụng độc lập.
+    </div>
+  </div>
+
+  <script>
+    if (localStorage.getItem('ins_theme') === 'light') {
+      document.documentElement.classList.add('light');
+    }
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      const isLight = document.documentElement.classList.toggle('light');
+      localStorage.setItem('ins_theme', isLight ? 'light' : 'dark');
+    });
+  </script>
+</body>
+</html>
