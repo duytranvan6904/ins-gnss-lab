@@ -22,6 +22,14 @@ Thư mục học tập và nghiên cứu kỹ thuật nền tảng về hệ th�
      - **5.5:** Tối ưu hóa cập nhật tư thế (Bậc 1/2/3 vs Rodrigues) & hiệu ứng Coning/Sculling.
      - **5.7:** Lan truyền sai số INS ngắn hạn ($t, t^2, t^3$), dao động Schuler (~84.4 phút) & mất ổn định kênh độ cao.
 
+3. **Bộ mã nguồn MATLAB triển khai chi tiết ([`matlab_ins/`](./matlab_ins/)):**
+   - Tuân thủ tên biến và cấu trúc của Paul D. Groves kèm chú thích tiếng Việt và số công thức trong sách:
+     - **Hàm nền tảng (Ch. 2):** `Skew_symmetric.m`, `Radii_of_curvature.m`, `Euler_to_CTM.m`, `CTM_to_Euler.m`, `Gravity_ECEF.m`, `Gravity_NED.m`, `NED_to_ECEF.m`, `ECEF_to_NED.m`.
+     - **Mô hình & bù sai số IMU (Ch. 4):** `IMU_model.m` `(4.16)–(4.17)`, `Compensate_IMU_errors.m` `(4.19)–(4.20)`.
+     - **Khởi tạo & Covariance EKF (Ch. 3, 5, 14):** `Coarse_alignment_NED.m` `(5.101)–(5.106)`, `Initialize_NED.m`, `Initialize_EKF_P_matrix.m` `(14.92)–(14.95)`.
+     - **Giải thuật INS & Đánh giá sai số (Ch. 5):** `Nav_equations_ECEF.m`, `Nav_equations_NED.m`, `Calculate_errors_NED.m`.
+     - **Script chạy kiểm chứng:** [`Demo_INS_ECEF_NED_and_EKF_Init.m`](./matlab_ins/Demo_INS_ECEF_NED_and_EKF_Init.m).
+
 ## Nguồn tham khảo
 
 - **Mã nguồn MATLAB mẫu (.m) của tác giả (Groves):**
